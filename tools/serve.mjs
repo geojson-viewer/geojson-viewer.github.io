@@ -19,6 +19,7 @@ const types = {
   '.kml': 'application/vnd.google-earth.kml+xml',
   '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml',
+  '.json': 'application/json',
   '.txt': 'text/plain',
 }
 

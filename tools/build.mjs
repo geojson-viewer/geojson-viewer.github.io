@@ -80,6 +80,10 @@ async function copyLicenses(inputs) {
 }
 await emit('robots.txt', render(await source('robots.txt'), { origin }))
 await emit('sitemap.xml', render(await source('sitemap.xml'), { entries }))
+// IndexNow verifies the public key at the site root. Keep it stable across builds.
+const indexNowKey = (await source('indexnow.txt')).trim()
+if (!/^[a-f0-9]{32}$/.test(indexNowKey)) throw Error('Invalid public IndexNow key')
+await emit(indexNowKey + '.txt', indexNowKey)
 
 // Use the same representative region as the page metadata.
 const flags = [...new Set(locales.map(locale => locale.region))]
@@ -168,14 +172,19 @@ const assets = [
 ]
 const hash = createHash('sha256').update(await source('sw.js'))
 const pending = new Map()
+const fingerprints = {}
 for (const file of [...pages, ...assets]) {
   const path = destination + file + (file.endsWith('/') ? 'index.html' : '')
   const bytes = await readFile(path)
   hash.update(file).update(bytes)
+  // Hash canonical HTML before stamping the global asset version. A single
+  // translation change should not trigger notifications for every language.
+  if (file.endsWith('/')) fingerprints[new URL(file, origin).href] = createHash('sha256').update(bytes).digest('hex')
   if ((file.endsWith('/') || file.startsWith('/src/')) && bytes.includes(assetQuery)) {
     pending.set(path, bytes.toString('utf8'))
   }
 }
+await emit('indexnow.json', json(fingerprints))
 const version = hash.digest('hex').slice(0, 16)
 const query = '?v=' + version
 for (const [path, text] of pending) await writeFile(path, text.replaceAll(assetQuery, query))

@@ -31,7 +31,7 @@ pnpm test:compat current
 pnpm test:compat current --project=webkit
 ```
 
-To check the published sitemap, after deploying the multilingual build, set `CHECK_PUBLISHED=1` and run `pnpm test --project=chromium -g "sitemap and robots"`. The check verifies the HTTPS responses, XML namespace, page location, canonical link and verification tag. Search Console processing is a separate step.
+To check the published sitemap, after deploying the multilingual build, set `CHECK_PUBLISHED=1` and run `pnpm test --project=chromium -g "sitemap and robots"`. The check verifies the public IndexNow key and URL snapshot, HTTPS responses, XML namespace, page location, canonical link and verification tag. Search Console processing is a separate step.
 
 The browser matrix is generated from the installed Playwright manifests and the distributions in [run.mjs](../tests/runners/run.mjs). Update the root dependency and matching Microsoft image together. Keep old versions in the separate lockfile with lifecycle scripts disabled. For a local historical run use the matching browser image and Node 22 as in [the workflow](../.github/workflows/test.yml).
 

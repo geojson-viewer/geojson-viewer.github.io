@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises'
 import { test, expect } from './runners/test.mjs'
 import { strToU8, zipSync } from 'fflate'
 import { once } from 'node:events'
@@ -42,6 +43,9 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
     expect(response.headers()['content-type']).toMatch(mime)
     return response.text()
   }
+  const keys = (await readdir('dist')).filter(file => /^[a-f0-9]{32}\.txt$/.test(file))
+  expect(keys).toHaveLength(1)
+  expect(await read(keys[0], /^text\/plain\b/i)).toBe(keys[0].slice(0, -4))
   const robots = await read('robots.txt', /^text\/plain\b/i)
   expect(robots).toContain('Sitemap: ' + canonical + 'sitemap.xml')
   expect(robots).not.toMatch(/^Disallow:\s*\//im)
@@ -58,6 +62,8 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
       return loc[0].textContent.trim()
     })
   }, xml)
+  const snapshot = JSON.parse(await read('indexnow.json', /^application\/json\b/i))
+  expect(Object.keys(snapshot).sort()).toEqual([...urls].sort())
   expect(urls).toContain(canonical)
   expect(urls.length).toBeGreaterThanOrEqual(35)
   expect(new Set(urls).size).toBe(urls.length)

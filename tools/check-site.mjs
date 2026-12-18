@@ -22,6 +22,12 @@ const worker = await read('sw.js')
 for (const path of ['src/app.js', 'src/styles.css', 'src/map/viewer.css', 'vendor/leaflet.css', 'vendor/leaflet.js', 'vendor/fflate.js']) {
   assert.ok(worker.includes('/' + path + query), 'Missing offline URL for ' + path)
 }
+const key = (await readFile('src/indexnow.txt', 'utf8')).trim()
+assert.match(key, /^[a-f0-9]{32}$/)
+assert.equal(await read(key + '.txt'), key, 'IndexNow key must match the public filename')
+const fingerprints = JSON.parse(await read('indexnow.json'))
+assert.deepEqual(Object.keys(fingerprints).sort(), [...variants.values()].sort())
+for (const digest of Object.values(fingerprints)) assert.match(digest, /^[0-9a-f]{64}$/)
 const sitemap = await read('sitemap.xml')
 const entries = [...sitemap.matchAll(/<url>([\s\S]+?)<\/url>/g)].map(m => m[1])
 assert.equal(entries.length, variants.size)

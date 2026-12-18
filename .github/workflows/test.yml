@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 8
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
+      indexnow: ${{ steps.fingerprint.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,6 +54,10 @@ jobs:
           pnpm build
           pnpm check:site
           pnpm validate:amp
+          node --test tools/indexnow.test.mjs
+      - name: Identify the tested URL snapshot
+        id: fingerprint
+        run: echo "sha256=$(sha256sum dist/indexnow.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Match each runner to its browser image
         id: versions
         run: echo "matrix=$(node tests/runners/run.mjs --matrix)" >> "$GITHUB_OUTPUT"
@@ -116,3 +121,33 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    name: Notify IndexNow after publication
+    needs: [prepare, deploy]
+    if: github.repository == 'geojson-viewer/geojson-viewer.github.io' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /tools/indexnow.mjs
+            /src/indexnow.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      # A fresh key saves the last accepted snapshot only after a successful job.
+      - uses: actions/cache@v5
+        with:
+          path: .cache/indexnow.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-v1-
+      - name: Verify the published build and submit changed URLs
+        env:
+          INDEXNOW_EXPECTED_SHA256: ${{ needs.prepare.outputs.indexnow }}
+        run: node tools/indexnow.mjs --send
