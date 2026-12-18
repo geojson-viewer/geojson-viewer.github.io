@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 360" preserveAspectRatio="none">
+  <defs>
+    <pattern id="town" width="132" height="94" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse">
+      <rect width="132" height="94" fill="#ebf1ff"/>
+      <path d="M0 0H132V94H0ZM40 0v94m57-94v42m-22 0v52M0 42h132M0 69h40m35-3h57M65 0v42" fill="none" stroke="#fff" stroke-width="3.5"/>
+      <path fill="#e6ebf6" d="M5 5h24v8H5zm9 11h20v14H14zM5 48h25v8H5zm42 0h9v36h-9zm16 6h7v30h-7zm19 17h42v6H82zM107 7h17v24h-6V15h-11z"/>
+      <path fill="#d5e5ff" d="M45 4h15v31H45zM5 75h27v12H5z"/>
+    </pattern>
+    <pattern id="trees" width="55" height="64" patternUnits="userSpaceOnUse">
+      <path d="m8 22 4-7 4 7zm19 26 3-6 3 6zm14-26 3-5 3 5z" fill="#91c9e7" opacity=".6"/>
+    </pattern>
+    <g id="park">
+      <path id="land" d="M-10-10h214q-4 48-48 62t-22 47q16 30-23 53T96 219 48 266t-58-2Z"/>
+      <use xlink:href="#land" fill="url(#trees)"/>
+      <g fill="none" stroke="#8dbbe7" stroke-width="1.3" opacity=".47">
+        <path id="contour" d="M-9 225c55-6 75-33 61-59s-9-46 28-57 10-53 42-76c27-20 24-30 24-49"/>
+        <use xlink:href="#contour" transform="translate(15 10)"/>
+        <use xlink:href="#contour" transform="translate(32 19)"/>
+        <use xlink:href="#contour" transform="translate(-14 -9)"/>
+        <use xlink:href="#contour" transform="translate(-31 -15)"/>
+        <use xlink:href="#contour" transform="translate(-46 -25)"/>
+        <use xlink:href="#contour" transform="translate(-62 -33)"/>
+        <use xlink:href="#contour" transform="translate(-77 -40)"/>
+        <use xlink:href="#contour" transform="translate(-94 -48)"/>
+      </g>
+    </g>
+    <linearGradient id="mist">
+      <stop stop-color="#f9faff" stop-opacity=".08"/>
+      <stop offset=".12" stop-color="#f9faff" stop-opacity=".21"/>
+      <stop offset=".25" stop-color="#f9faff" stop-opacity=".78"/>
+      <stop offset=".37" stop-color="#f9faff"/>
+      <stop offset=".63" stop-color="#f9faff"/>
+      <stop offset=".75" stop-color="#f9faff" stop-opacity=".78"/>
+      <stop offset=".88" stop-color="#f9faff" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#f9faff" stop-opacity=".08"/>
+    </linearGradient>
+    <g id="pin">
+      <ellipse rx="14" ry="4.5" fill="#25336c" opacity=".16"/>
+      <path d="M0-1S-20-22-20-35a20 20 0 1 1 40 0C20-22 0-1 0-1Z" stroke="#fff" stroke-width="3"/>
+      <circle cy="-35" r="7.5" fill="white"/>
+    </g>
+  </defs>
+  <rect width="1000" height="360" fill="url(#town)"/>
+  <use xlink:href="#park" fill="#c2e1f7"/>
+  <use xlink:href="#park" fill="#cce4ff" transform="translate(1000 360) rotate(180)"/>
+  <path fill="#c4dff9" d="M705-15h150c-79 64-11 93-44 141s-72 6-108 38zm249 27 56 8v49l-73-15zM182 270l92-41 23 53-90 39z"/>
+  <g fill="none" stroke-linejoin="round">
+    <g stroke="#a4d9ff">
+      <path stroke-width="24" d="M880-12c40 73-52 112-41 170s11 65-36 100-48 83-30 123"/>
+      <path stroke-width="12" d="M-25 97c84 2 16 132 96 165s36 82 120 112"/>
+      <path stroke-width="5" d="M841 174c-25-44-87-8-145-71M50 247q5 32-65 68"/>
+    </g>
+    <g stroke="white">
+      <path stroke-width="8" d="M-10 288 58 251l58-45q10-7 27-10t35-17l151-66M100-20Q85 69 177 132t57 238M-8 172c84 22 134-132 210-99l115 53M42 370l37-89 102-46 78-16M685 259q64 6 95-39t117-53q51 2 114-41M735-10l68 126 108 35 99-48M660 345q73-60 127-35t109-19q22-33 114 17M918-10l-25 107 23 86 105 42"/>
+      <path id="highway" stroke-width="13" d="M-12 22c47 48 32 94 100 120s35 135 107 153 80 24 113 80M729 374l44-67q36-62 110-73t79-94q4-71 50-83"/>
+    </g>
+    <use xlink:href="#highway" stroke-width="6.5" stroke="#f6db9a"/>
+  </g>
+  <rect width="1000" height="360" fill="url(#mist)"/>
+  <g fill="none" stroke="#425fda" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 7">
+    <path d="M-8 328c19-19 80-11 72-47s-67-56-17-83 90-2 91-62"/>
+    <path d="M754 362c34-57 43-7 95-67 35-41-4-63 44-84 27-12 68-3 69-50 1-37-45-26-71-60"/>
+  </g>
+  <use xlink:href="#pin" x="138" y="136" fill="#4b60df"/>
+  <use xlink:href="#pin" x="891" y="101" fill="#f07a49"/>
+  <g fill="white" stroke="#4861d7" stroke-width="3">
+    <circle cx="58" cy="193" r="5"/>
+    <circle cx="64" cy="282" r="5"/>
+    <circle cx="865" cy="262" r="5"/>
+    <circle cx="962" cy="161" r="5"/>
+  </g>
+</svg>

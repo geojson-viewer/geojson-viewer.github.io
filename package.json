@@ -1,0 +1,29 @@
+{
+  "name": "geojson-viewer.github.io",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev": "nodemon --watch tools --watch src --watch assets --watch banners --ext mjs,js,json,css,html,txt,xml,webmanifest,svg,png,jpg,webp,geojson,kml --delay 250ms tools/serve.mjs --dev",
+    "preview": "pnpm build && node tools/serve.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "test": "pnpm build && playwright test",
+    "test:compat": "node tests/runners/run.mjs",
+    "build": "node tools/build.mjs",
+    "check:site": "node tools/check-site.mjs",
+    "validate:amp": "node tools/check-amp.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@playwright/test": "1.65.1",
+    "@tmcw/togeojson": "7.1.4",
+    "amphtml-validator": "1.0.38",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "gcoord": "1.0.8",
+    "leaflet": "1.9.4",
+    "leaflet-geosearch": "5.4.0",
+    "nodemon": "^3.1.14",
+    "shpjs": "6.2.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "geojson-viewer-compatibility",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "devDependencies": {
+    "leaflet-1.7": "npm:leaflet@1.7.1",
+    "leaflet-1.8": "npm:leaflet@1.8.0",
+    "leaflet-1.9": "npm:leaflet@1.9.0",
+    "pw-dialog": "npm:@playwright/test@1.22.2",
+    "pw-win7": "npm:@playwright/test@1.29.2",
+    "pw-esr115": "npm:@playwright/test@1.37.1",
+    "pw-esr128": "npm:@playwright/test@1.46.1",
+    "pw-shell": "npm:@playwright/test@1.49.1",
+    "pw-esr140": "npm:@playwright/test@1.54.2",
+    "pw-esr153": "npm:@playwright/test@1.62.0"
+  }
+}

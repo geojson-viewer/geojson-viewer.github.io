@@ -1,0 +1,281 @@
+import { test, expect } from './runners/test.mjs'
+import { strToU8, zipSync } from 'fflate'
+import { once } from 'node:events'
+import { createSiteServer } from '../tools/serve.mjs'
+
+test('metadata and install assets use the published site URL', async ({ page, request }) => {
+  const origin = 'https://geojson-viewer.github.io/'
+  await page.goto('/')
+  await expect(page).toHaveTitle(/^GeoJSON Viewer Online/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin)
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', origin)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', origin + 'og.png')
+  const app = JSON.parse(await page.locator('#app-schema').textContent())
+  expect(app['@type']).toBe('WebApplication')
+  expect(app.url).toBe(origin)
+  const faq = JSON.parse(await page.locator('#faq-schema').textContent())
+  expect(faq['@type']).toBe('FAQPage')
+  expect(faq.mainEntity).toHaveLength(5)
+  const visible = await page.locator('#faq details').evaluateAll(items =>
+    items.map(item => [item.querySelector('summary').textContent, item.querySelector('p').textContent]))
+  expect(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text])).toEqual(visible)
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', origin + 'og.png')
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/assets/logo.svg')
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.start_url).toBe('/')
+  for (const [url, width, height] of [
+    ...manifest.icons.map(icon => [icon.src, ...icon.sizes.split('x').map(Number)]),
+    ['/icons/apple-touch-180.png', 180, 180], ['/og.png', 1200, 630], ['/assets/logo.png', 1024, 1024],
+  ]) {
+    const image = await (await request.get(url)).body()
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([width, height])
+  }
+})
+
+test('sitemap and robots are readable at the exact submitted URLs', async ({ page, request, baseURL }) => {
+  const canonical = 'https://geojson-viewer.github.io/'
+  const base = process.env.CHECK_PUBLISHED === '1' ? canonical : new URL('/', baseURL).href
+  const read = async (path, mime) => {
+    const response = await request.get(base + path)
+    expect(response.status()).toBe(200)
+    expect(response.url()).toBe(base + path)
+    expect(response.headers()['content-type']).toMatch(mime)
+    return response.text()
+  }
+  const robots = await read('robots.txt', /^text\/plain\b/i)
+  expect(robots).toContain('Sitemap: ' + canonical + 'sitemap.xml')
+  expect(robots).not.toMatch(/^Disallow:\s*\//im)
+  const xml = await read('sitemap.xml', /^(?:application|text)\/xml\b/i)
+  const urls = await page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, 'application/xml')
+    const root = document.documentElement
+    const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+    if (root.localName !== 'urlset' || root.namespaceURI !== ns) throw Error('Invalid XML sitemap')
+    return Array.from(root.children, url => {
+      if (url.localName !== 'url' || url.namespaceURI !== ns) throw Error('Invalid URL entry')
+      const loc = url.getElementsByTagNameNS(ns, 'loc')
+      if (loc.length !== 1) throw Error('Expected one loc per URL')
+      return loc[0].textContent.trim()
+    })
+  }, xml)
+  expect(urls).toContain(canonical)
+  expect(urls.length).toBeGreaterThanOrEqual(35)
+  expect(new Set(urls).size).toBe(urls.length)
+  expect(urls.every(url => url.startsWith(canonical))).toBeTruthy()
+  const response = await page.goto(base)
+  expect(response.status()).toBe(200)
+  expect(response.request().redirectedFrom()).toBeNull()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical)
+  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', canonical)
+  await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', canonical + 'tr/')
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute('content', /\S+/)
+})
+
+test('desktop and phone layouts keep map controls and sponsor placement accessible', async ({ page }) => {
+  await page.goto('/')
+  const mapStyles = page.locator('link[href^="/vendor/leaflet.css?v="], link[href^="/src/map/viewer.css?v="]')
+  await expect(mapStyles).toHaveCount(0)
+  await expect(page.locator('link[rel=preload][href="/assets/map.svg"]')).toHaveCount(1)
+  await page.locator('#drop .privacy').click()
+  await page.locator('#preference').selectOption('none')
+  await page.locator('#privacy .primary').click()
+  for (const width of [2560, 1920, 1440, 980, 768, 390, 320]) {
+    const height = width === 2560 ? 1440 : 800
+    await page.setViewportSize({ width, height })
+    const layout = await page.locator('.layout').boundingBox()
+    expect(layout.x).toBe(0)
+    expect(layout.width).toBe(width)
+    const partner = await page.locator('.partner-card').boundingBox()
+    const drop = await page.locator('#drop').boundingBox()
+    if (width > 920) expect(partner.x).toBeGreaterThan(drop.x + drop.width)
+    else expect(partner.y).toBeGreaterThan(drop.y + drop.height)
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.locator('#sample').click()
+    await expect(page.locator('#viewer')).toBeVisible({ timeout: 15000 })
+    await expect(mapStyles).toHaveCount(2)
+    const map = await page.locator('#map').boundingBox()
+    const sidebar = await page.locator('aside').boundingBox()
+    expect(map.x).toBe(0)
+    expect(map.width).toBeCloseTo(width > 920 ? sidebar.x : width, 0)
+    expect(map.y + map.height).toBeCloseTo(height, 0)
+    const provider = await page.locator('.provider').boundingBox()
+    const features = await page.locator('#features').boundingBox()
+    expect(features.x + features.width).toBeLessThan(provider.x)
+    const fit = await page.locator('.fit').boundingBox()
+    const zoom = await page.locator('.leaflet-control-zoom').boundingBox()
+    expect(fit.y + fit.height).toBeLessThan(zoom.y)
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.locator('#close').click()
+  }
+})
+
+test('theme, FAQ and sponsorship contact work without a configured address', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.theme').click()
+  await page.reload()
+  await expect(page.locator('.theme')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('summary').first().click()
+  await expect(page.locator('details p').first()).toBeVisible()
+  await page.locator('.partner-card').click()
+  await expect(page.locator('#sponsor')).toBeVisible()
+  await expect(page.locator('#inquire')).toHaveAttribute('href', /^https:\/\/github.com\/geojson-viewer\/geojson-viewer.github.io\/issues\/new/)
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#sponsor')).toBeHidden()
+})
+
+test('configured banners use local images and the contact is assembled on demand', async ({ page }) => {
+  await page.route('**/src/sponsors.js?v=*', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export const emailParts = ['sample', '@', 'example.org']
+      export const banners = [
+        {name: 'Demo', image: 'example.png', url: 'https://example.org/'},
+        {name: 'Bad', image: 'https://example.org/external.png', url: 'javascript:alert(1)'}
+      ]`,
+  }))
+  await page.route('**/banners/example.png', route => route.fulfill({ path: 'dist/icons/icon-192.png' }))
+  await page.goto('/')
+  await expect(page.locator('#partners a')).toHaveCount(1)
+  await expect(page.locator('#partners a')).toHaveAttribute('rel', /sponsored/)
+  await expect(page.locator('#partners img')).toHaveAttribute('src', '/banners/example.png')
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
+  await page.locator('.partner-card').click()
+  await expect(page.locator('#inquire')).toHaveAttribute('href', 'mailto:sample@example.org?subject=Banner%20inquiry')
+})
+
+test.describe('offline viewer', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test('loads the offline shell and a KMZ without the origin server', async ({ page, browser, browserName }) => {
+    // Some browser protocols block navigation before a service worker can
+    // respond in offline mode. Shut down a dedicated origin instead.
+    const server = createSiteServer().listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const origin = 'http://127.0.0.1:' + server.address().port
+    let query
+    try {
+      await page.goto(origin)
+      query = new URL(await page.locator('script[type=module]').getAttribute('src'), origin).search
+      expect(query).toMatch(/^\?v=[a-f0-9]{16}$/)
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready
+        if (!navigator.serviceWorker.controller) {
+          await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
+        }
+      })
+      // Stale HTML must not hide a new release, and an unknown asset version
+      // must reach the network instead of returning this worker's cached JS.
+      const requests = []
+      server.on('request', request => requests.push(request.url))
+      const online = await page.evaluate(async () => {
+        const cache = await caches.open((await caches.keys())[0])
+        await cache.put('/tr/', new Response('stale'))
+        const html = await (await fetch('/tr/?private=1')).text()
+        await fetch('/src/app.js?v=other-release')
+        return html
+      })
+      expect(online).toContain('/src/app.js' + query)
+      expect(requests).toContain('/tr/')
+      expect(requests).toContain('/src/app.js?v=other-release')
+    } finally {
+      // Also close speculative browser sockets that have sent no request.
+      await new Promise(resolve => {
+        server.close(resolve)
+        server.closeAllConnections()
+      })
+    }
+    // The host network can still be online even though this origin is down.
+    if (browserName === 'firefox' && [99, 107].includes(parseInt(browser.version(), 10))) {
+      // Playwright's Firefox 99 and 107 serve controlled fetches but bypass the
+      // worker for new navigations. Verify the shell and lazy imports in-tab.
+      const shell = await page.evaluate(async () => (await fetch('/?offline')).text())
+      expect(shell).toContain('src="/src/app.js' + query + '"')
+      await page.locator('#drop .privacy').click()
+      await page.locator('#preference').selectOption('none')
+      await page.locator('#privacy .primary').click()
+    } else {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }))
+      await Promise.all([
+        page.waitForURL(origin + '/?offline'),
+        page.evaluate(() => { location.href = '/?offline' }),
+      ])
+    }
+    // The picker exists in the HTML before the cached module graph has run.
+    // Wait for the offline application to bind its handlers and choose the layer.
+    await expect(page.locator('#provider')).toHaveValue('none', { timeout: 15000 })
+    const xml = '<kml><Placemark><Point><coordinates>30,40</coordinates></Point></Placemark></kml>'
+    await page.locator('#picker').setInputFiles({
+      name: 'offline.kmz', mimeType: 'application/octet-stream',
+      buffer: Buffer.from(zipSync({ 'doc.kml': strToU8(xml) })),
+    })
+    await expect(page.locator('#count')).toHaveText('1 feature', { timeout: 15000 })
+    await expect(page.locator('#provider')).toHaveValue('none')
+    await expect(page.locator('#map canvas')).toBeVisible()
+    const urls = await page.evaluate(async () => {
+      const cache = await caches.open((await caches.keys())[0])
+      return (await cache.keys()).map(request => request.url)
+    })
+    expect(urls.length).toBeGreaterThan(10)
+    expect(urls).toContain(origin + '/src/app.js' + query)
+    for (const url of urls) {
+      const asset = new URL(url)
+      expect(asset.origin).toBe(origin)
+      expect(asset.search).toBe(/\.(css|js)$/.test(asset.pathname) ? query : '')
+      expect(url).not.toContain('offline.kmz')
+    }
+  })
+})
+
+test('Umami requires a decision and remembers a separate replay preference', async ({ page }) => {
+  const loaded = []
+  await page.addInitScript(() => {
+    delete Navigator.prototype.serviceWorker
+    Object.defineProperty(navigator, 'doNotTrack', { value: '0' })
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: false })
+  })
+  // Intercept the production origin and all script traffic locally.
+  await page.route('https://**/*', route => {
+    const { hostname, pathname } = new URL(route.request().url())
+    if (hostname === 's.benitaniapp.com') {
+      loaded.push(pathname)
+      return route.fulfill({ contentType: 'application/javascript', body: '/* local test */' })
+    }
+    if (hostname !== 'geojson-viewer.github.io') return route.abort()
+    return route.fulfill({ path: 'dist' + (pathname === '/' ? '/index.html' : pathname) })
+  })
+  await page.goto('https://geojson-viewer.github.io/')
+  const card = page.locator('#consent-banner')
+  await expect(card).toBeVisible()
+  await expect(card.locator('.consent-actions button')).toHaveCount(2)
+  await card.locator('.privacy').click()
+  expect(await page.locator('#analytics').isChecked()).toBe(true)
+  expect(await page.locator('#replay').isChecked()).toBe(true)
+  expect(loaded).toEqual([])
+  await page.locator('#replay').uncheck()
+  await page.locator('#privacy-apply').click()
+  await expect(card).toBeHidden()
+  await expect(page.locator('script.umami')).toHaveCount(1)
+  await page.reload()
+  await page.locator('footer .privacy').click()
+  expect(await page.locator('#replay').isChecked()).toBe(false)
+  expect(loaded).toContain('/script.js')
+  expect(loaded).not.toContain('/recorder.js')
+  await page.locator('#replay').check()
+  await page.locator('#privacy-apply').click()
+  await expect(page.locator('script.umami')).toHaveCount(2)
+  await page.reload()
+  expect(loaded).toContain('/recorder.js')
+  await page.evaluate(() => localStorage.removeItem('analytics'))
+  await page.reload()
+  await card.locator('.privacy').click()
+  await page.locator('#analytics').uncheck()
+  await expect(page.locator('#replay')).toBeDisabled()
+  await page.locator('#privacy-apply').click()
+  await expect(page.locator('script.umami')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('analytics'))).toBe('deny')
+  await page.evaluate(() => localStorage.removeItem('analytics'))
+  await page.reload()
+  await page.locator('#consent-close').click()
+  await page.reload()
+  await expect(page.locator('script.umami')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('analytics'))).toBe('deny')
+})

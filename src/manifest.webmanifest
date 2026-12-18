@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "GeoJSON Viewer Online",
+  "short_name": "GeoJSON Viewer",
+  "description": "View and edit GeoJSON on an interactive map.",
+  "lang": "en",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#354bcc",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ],
+  "file_handlers": [{
+    "action": "/",
+    "accept": {
+      "application/geo+json": [".geojson"],
+      "application/json": [".json"],
+      "application/vnd.google-earth.kml+xml": [".kml"],
+      "application/vnd.google-earth.kmz": [".kmz"],
+      "application/gpx+xml": [".gpx"],
+      "application/zip": [".zip"]
+    }
+  }],
+  "launch_handler": { "client_mode": "navigate-new" }
+}

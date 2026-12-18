@@ -1,0 +1,194 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1,
+      "properties": {
+        "name": "Golden Horn",
+        "description": "A sample route along the water, from the bridge to the Bosphorus.",
+        "stroke": "#414cda",
+        "stroke-width": 5
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.961,
+            41.0231
+          ],
+          [
+            28.9641,
+            41.0219
+          ],
+          [
+            28.967,
+            41.0204
+          ],
+          [
+            28.971,
+            41.0195
+          ],
+          [
+            28.9746,
+            41.0187
+          ],
+          [
+            28.979,
+            41.018
+          ],
+          [
+            28.9824,
+            41.0183
+          ],
+          [
+            28.9875,
+            41.0185
+          ],
+          [
+            28.9927,
+            41.0199
+          ],
+          [
+            28.9972,
+            41.023
+          ],
+          [
+            29.0012,
+            41.0267
+          ],
+          [
+            29.0076,
+            41.0312
+          ],
+          [
+            29.0133,
+            41.0355
+          ],
+          [
+            29.0202,
+            41.0381
+          ],
+          [
+            29.0265,
+            41.0392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 2,
+      "properties": {
+        "name": "Gülhane Park",
+        "description": "Approximate park boundary on the historic peninsula.",
+        "stroke": "#0b7488",
+        "fill": "#0cbaa5",
+        "fill-opacity": 0.4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              28.9781,
+              41.0114
+            ],
+            [
+              28.9786,
+              41.0127
+            ],
+            [
+              28.9825,
+              41.0157
+            ],
+            [
+              28.9847,
+              41.0159
+            ],
+            [
+              28.9855,
+              41.0148
+            ],
+            [
+              28.9819,
+              41.0129
+            ],
+            [
+              28.9794,
+              41.0109
+            ],
+            [
+              28.9781,
+              41.0114
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 3,
+      "properties": {
+        "name": "Galata Tower",
+        "description": "A stone tower overlooking the Golden Horn.",
+        "District": "Beyoğlu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.9741,
+          41.0256,
+          0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 4,
+      "properties": {
+        "name": "Maiden’s Tower",
+        "description": "A landmark on a small island off the Asian shore."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.0041,
+          41.0211,
+          0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5,
+      "properties": {
+        "name": "Dolmabahçe Palace",
+        "description": "A waterfront palace on the European side of Istanbul."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.0005,
+          41.0392,
+          0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 6,
+      "properties": {
+        "name": "Topkapı Palace"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.984,
+          41.0115,
+          0
+        ]
+      }
+    }
+  ]
+}

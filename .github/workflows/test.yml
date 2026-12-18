@@ -1,0 +1,118 @@
+name: Browser checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      all_locales:
+        description: Run every language on all eight browser generations
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  prepare:
+    name: Prepare browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      matrix: ${{ steps.versions.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            tests/runners/pnpm-lock.yaml
+      - name: Install locked dependencies once
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --dir tests/runners install --frozen-lockfile --ignore-scripts
+      - name: Check published dependencies
+        run: |
+          pnpm vendor
+          git diff --exit-code -- vendor
+      - name: Build and check the published site
+        run: |
+          pnpm build
+          pnpm check:site
+          pnpm validate:amp
+      - name: Match each runner to its browser image
+        id: versions
+        run: echo "matrix=$(node tests/runners/run.mjs --matrix)" >> "$GITHUB_OUTPUT"
+      # tar retains the relative symlinks in pnpm's node_modules. Bundle the
+      # site too so that the parallel jobs can skip checkout and installation.
+      - name: Pack the site and test dependencies
+        run: |
+          tar -czf e2e.tar.gz node_modules tests tools dist package.json playwright.config.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: e2e.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+      - name: Package the checked site for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  browser:
+    needs: prepare
+    name: E2E · ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    container:
+      image: mcr.microsoft.com/playwright:${{ matrix.image }}
+      options: --user 1001 --shm-size=1gb
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: browser-tests
+      - name: Test Chromium, Firefox and WebKit
+        env:
+          TARGET: ${{ matrix.id }}
+          ALL_LOCALES: ${{ inputs.all_locales || false }}
+        run: |
+          tar -xzf e2e.tar.gz
+          node tests/runners/run.mjs "$TARGET"
+
+  deploy:
+    name: Publish the tested site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [prepare, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {{tileHosts}}; script-src 'self' https://s.benitaniapp.com; connect-src 'self' https:">
+  <title>{{title}} – KML, KMZ, GPX, Shapefile</title>
+  <meta name="description" content="{{summary}}">
+  <link rel="canonical" href="{{canonical}}">
+  <link rel="amphtml" href="{{canonical}}amp/">
+  {{alternates}}
+  <meta name="google-site-verification" content="NRA-9EiJfBJdOkJebXgx3ucloQn2qWJ05sxlP03a_vI" />
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="{{path}}manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
+  <meta name="theme-color" content="#354bcc">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GeoJSON Viewer">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{summary}}">
+  <meta property="og:url" content="{{canonical}}">
+  {{ogLocales}}
+  <meta property="og:image" content="{{origin}}og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{title}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{summary}}">
+  <meta name="twitter:image" content="{{origin}}og.png">
+  <meta name="twitter:image:alt" content="{{title}}">
+  <script type="application/ld+json" id="app-schema">{{structured}}</script>
+  <script type="application/ld+json" id="faq-schema">{{structuredFaq}}</script>
+  <script type="application/json" id="messages">{{messages}}</script>
+  <link rel="preload" href="/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/map.svg" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="/src/styles.css{{assetQuery}}">
+  <link rel="modulepreload" href="/src/map/layers.js{{assetQuery}}">
+  <link rel="modulepreload" href="/src/map/catalogue.js{{assetQuery}}">
+  <script type="module" src="/src/app.js{{assetQuery}}"></script>
+</head>
+<body>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="{{path}}"><img src="/assets/logo.svg" width="28" height="28" alt="">GeoJSON Viewer</a>
+      <nav>
+        <a href="#how" class="learn">{{how}}</a>
+        <a href="#faq" class="learn" aria-label="{{faq}}">FAQ</a>
+        <label class="language">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+          <span>{{lang}}</span>
+          <select id="languages" aria-label="{{language}}">{{options}}</select>
+        </label>
+        <button class="icon theme" aria-label="{{theme}}" aria-pressed="false" title="{{theme}}">
+          <svg class="moon" viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <button id="map-url" class="icon" aria-label="{{url}}" title="{{url}}"><svg><use href="#link"/></svg></button>
+        <button class="btn primary new" title="{{open}}" aria-label="{{open}}"><svg><use href="#folder"/></svg><span>{{open}}</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="layout wrap">
+    <main>
+      <input type="file" accept=".geojson,.json,.kml,.kmz,.gpx,.zip" id="picker" class="rr-block" hidden>
+      <div id="notice" class="rr-block" role="status" hidden>
+        <span></span><button class="icon" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+      </div>
+      <div id="landing">
+        <div class="intro">
+          <h1>{{title}}</h1>
+          <p>{{summary}}</p>
+        </div>
+        <section id="drop" aria-labelledby="drop-title">
+          <div class="upload"><svg viewBox="0 0 32 32"><path d="M9 24H8a6.5 6.5 0 0 1-1-12.9 9.4 9.4 0 0 1 18.4 1.7A5.7 5.7 0 0 1 24 24h-1M16 28V14m-5 5 5-5 5 5"/></svg></div>
+          <h2 id="drop-title">{{drop}}</h2>
+          <p dir="ltr">.geojson · .json · .kml · .kmz · .gpx · .zip (Shapefile)</p>
+          <div class="actions">
+            <button id="browse" class="btn primary"><svg><use href="#folder"/></svg>{{open}}</button>
+            <button id="from-url" class="btn"><svg><use href="#link"/></svg>{{url}}</button>
+          </div>
+          <button class="privacy" disabled aria-haspopup="dialog"><svg><use href="#shield"/></svg>{{local}}<svg class="small"><use href="#info"/></svg></button>
+        </section>
+        <button id="sample" class="text-link"><svg><use href="#map-icon"/></svg>{{sample}}</button>
+        <section id="how">
+          <h2>{{how}}</h2>
+          <ol>
+            <li><span class="step"><svg><use href="#folder"/></svg></span><h3>{{open}}</h3><p>{{drop}} (.geojson, .json, .kml, .kmz, .gpx, .zip) · {{url}} (HTTPS)</p></li>
+            <li><span class="step"><svg><use href="#pin"/></svg></span><h3>{{features}}</h3><p>{{explore}}</p></li>
+            <li><span class="step"><svg><use href="#edit-icon"/></svg></span><h3>{{edit}}</h3><p>{{saveHint}}</p></li>
+          </ol>
+        </section>
+        <section id="faq">
+          <h2>{{faq}}</h2>
+          {{faqItems}}
+        </section>
+      </div>
+      <section id="viewer" class="rr-block" hidden aria-label="{{title}}">
+        <div class="toolbar">
+          <svg><use href="#map-icon"/></svg>
+          <div class="file-label"><h1 id="filename"></h1><span id="count"></span></div>
+          <button class="btn" id="edit" aria-label="{{edit}}" title="{{edit}}"><svg><use href="#edit-icon"/></svg><span>{{edit}}</span></button>
+          <button class="btn primary" id="download" aria-label="{{download}}" title="{{download}}"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>{{download}} GeoJSON</span></button>
+          <button id="close" class="icon" aria-label="{{close}}" title="{{close}}"><svg><use href="#x"/></svg></button>
+        </div>
+        <div class="map-area">
+          <div id="map" aria-label="{{title}}"></div>
+          <div class="map-tools">
+            <button class="btn" id="features" aria-label="{{features}}" aria-expanded="false" aria-controls="list-panel">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1" stroke-width="2.4"/></svg>
+              <span>{{features}}</span>
+            </button>
+            <div id="geocode" class="rr-block">
+              <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="places-results" aria-label="{{place}}" placeholder="{{place}}" autocomplete="off" spellcheck="false">
+              <div id="suggestions" hidden>
+                <div id="places-results" role="listbox" aria-label="{{place}}"></div>
+                <small>Photon · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
+              </div>
+            </div>
+            <button class="provider" id="layers" aria-label="{{provider}}" aria-controls="gallery" aria-expanded="false"><svg><use href="#layers-icon"/></svg><span></span></button>
+          </div>
+          <section id="gallery" class="rr-block" aria-labelledby="gallery-title" hidden>
+            <div class="gallery-bar">
+              <h2 id="gallery-title">{{provider}}</h2>
+              <button class="icon" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+            </div>
+            <div class="layer-nav">
+              <div>
+                <button id="show-maps" aria-pressed="true">{{provider}}</button>
+                <button id="show-overlays" aria-pressed="false">{{overlays}} <span></span></button>
+              </div>
+              <input type="search" id="layer-search" aria-label="{{search}}" placeholder="{{search}}">
+            </div>
+            <input type="hidden" id="provider">
+            <details>
+              <summary>{{key}}</summary>
+              <div id="keys"></div>
+              <button id="apply-keys" class="btn">{{save}}</button>
+            </details>
+            <div id="cards"></div>
+            <p id="no-layers" hidden>{{empty}}</p>
+            <p class="map-credits" dir="ltr">
+              © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>,
+              OSM France, OpenTopoMap, CARTO, Thunderforest, İBB, Esri, Google, Waze, Yandex, Bing, AutoNavi, Tencent, MTBmap.cz, MeMoMaps,
+              OpenSeaMap, OpenSnowMap, Waymarked Trails,
+              <a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a>
+              (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>)
+            </p>
+          </section>
+          <div id="list-panel" hidden>
+            <input type="search" aria-label="{{find}}" placeholder="{{find}}">
+            <div id="results"></div>
+          </div>
+          <button class="btn fit" title="{{fit}}" aria-label="{{fit}}">
+            <svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <div id="tile-error" role="status" hidden>{{tiles}}</div>
+        </div>
+      </section>
+    </main>
+
+    <aside aria-label="{{sponsors}}">
+      <h2>{{sponsors}}</h2>
+      <div id="partners"></div>
+      <button class="partner-card" aria-haspopup="dialog">
+        <svg class="megaphone"><use href="#megaphone"/></svg>
+        <strong>{{ad}}</strong>
+        <span class="partner-action">{{advertise}} <svg class="small"><use href="#arrow"/></svg></span>
+      </button>
+    </aside>
+  </div>
+  <footer class="wrap">
+    <span>© GeoJSON Viewer</span>
+    <button class="privacy" disabled>{{privacy}}</button>
+    <a href="https://github.com/geojson-viewer/geojson-viewer.github.io" target="_blank" rel="noopener">GitHub <svg class="small"><use href="#arrow"/></svg></a>
+  </footer>
+  <div id="drag-overlay" hidden>{{drop}}</div>
+  <dialog class="rr-block" id="sponsor" aria-labelledby="sponsor-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="sponsor-title">{{ad}}</h2>
+    <p>{{sponsors}} · GeoJSON Viewer</p>
+    <a id="inquire" class="btn primary" href="https://github.com/geojson-viewer/geojson-viewer.github.io/issues/new?title=Banner%20inquiry" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a>
+    <small id="public">{{public}}</small>
+  </dialog>
+  <section id="consent-banner" class="rr-block" aria-labelledby="consent-title" hidden>
+    <button class="icon" id="consent-close" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <img src="/assets/logo.svg" alt="" width="42" height="42">
+    <div>
+      <h2 id="consent-title">{{privacy}}</h2>
+      <p>{{consent}}</p>
+      <div class="consent-actions">
+        <button class="btn primary" id="consent-accept">{{acceptAll}}</button>
+        <button class="text-link privacy" disabled aria-haspopup="dialog">{{customize}}</button>
+      </div>
+    </div>
+  </section>
+  <dialog class="rr-block" id="privacy" aria-labelledby="privacy-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="privacy-title">{{privacy}}</h2>
+    <p>{{privacyAnswer}}</p>
+    <label>{{provider}}<select id="preference"></select></label>
+    <fieldset class="consent">
+      <legend>Umami</legend>
+      <label><input type="checkbox" id="analytics" checked> {{usage}}</label>
+      <label><input type="checkbox" id="replay" checked> {{replay}}</label>
+    </fieldset>
+    <button class="btn primary" id="privacy-apply">{{save}}</button>
+  </dialog>
+  <dialog class="rr-block" id="remote" aria-labelledby="remote-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="remote-title">{{url}}</h2>
+    <form>
+      <input aria-label="URL" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/map.geojson" required>
+      <small>{{urlError}}</small>
+      <button class="btn primary">{{url}}</button>
+    </form>
+  </dialog>
+  <dialog class="rr-block" id="archive" aria-labelledby="archive-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="archive-title">{{open}} · ZIP</h2>
+    <select aria-label="{{open}}" dir="ltr"></select>
+    <button class="btn primary">{{open}}</button>
+  </dialog>
+  <dialog class="rr-block" id="properties" aria-labelledby="props-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="props-title">{{edit}}</h2>
+    <form autocomplete="off">
+      <label>{{placemark}}<input name="titleText" spellcheck="false"></label>
+      <label>{{description}}<textarea name="details" spellcheck="false" rows="4"></textarea></label>
+      <details>
+        <summary dir="ltr">properties · JSON</summary>
+        <label><textarea aria-label="properties" name="attributes" dir="ltr" spellcheck="false" rows="5"></textarea></label>
+      </details>
+      <label>{{coordinates}} <small dir="ltr">λ, φ [, Z] · ±180°, ±90°</small><input name="position" dir="ltr" spellcheck="false"></label>
+      <p role="alert" hidden></p>
+      <button class="btn primary">{{save}}</button>
+    </form>
+  </dialog>
+  <dialog class="rr-block" id="editor" aria-labelledby="editor-title">
+    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
+    <h2 id="editor-title">{{edit}}</h2>
+    <p>{{saveHint}}</p>
+    <div class="edit-actions">
+      <button class="btn" id="add-row"><svg><use href="#pin"/></svg>+ {{addRow}}</button>
+      <button class="btn" id="import"><svg><use href="#folder"/></svg>{{importFile}}</button>
+      <input type="file" id="import-picker" accept=".geojson,.json,.kml,.kmz,.gpx,.zip" hidden>
+      <button class="btn" id="export-draft"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>{{download}}</button>
+    </div>
+    <div class="edit-grid">
+      <div class="edit-list">
+        <input type="search" aria-label="{{find}}" placeholder="{{find}}" id="filter-rows">
+        <div class="sheet">
+          <table>
+            <thead><tr><th>#</th><th>{{placemark}}</th><th>{{description}}</th></tr></thead>
+            <tbody id="edit-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="edit-position">
+        <div id="mini-map" aria-label="{{coordinates}}"></div>
+        <small id="mini-warning" hidden>{{tiles}}</small>
+        <strong id="geometry"></strong>
+        <div class="sheet">
+          <table dir="ltr" aria-label="{{coordinates}}">
+            <thead><tr><th>#</th><th>Lon (λ)</th><th>Lat (φ)</th><th>Z</th></tr></thead>
+            <tbody id="vertices"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p role="alert" hidden></p>
+    <div class="editor-buttons">
+      <button class="btn" id="reset">{{reset}}</button>
+      <button class="btn primary" id="apply">{{save}}</button>
+    </div>
+  </dialog>
+  <template id="metrics">
+    <script defer src="https://s.benitaniapp.com/script.js" data-website-id="90ee4d00-05f9-481e-9265-e591dabbed0f" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
+    <script defer src="https://s.benitaniapp.com/recorder.js" data-website-id="90ee4d00-05f9-481e-9265-e591dabbed0f"></script>
+  </template>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v2M3 18l2.6-6.1A1.5 1.5 0 0 1 7 11h14a1 1 0 0 1 1 1.4L19.5 19a2 2 0 0 1-1.9 1.2H5A2 2 0 0 1 3 18Z"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="M2.5 6 9 3l6 3 6.5-3v15L15 21l-6-3-6.5 3zM9 3v15m6-12v15"/></symbol>
+    <symbol id="layers-icon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.3 2.3 5-5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="megaphone" viewBox="0 0 24 24"><path d="M16 3C10 7 8 8 4 8a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2c4 0 6 1 12 5zM5 15l1.5 6H10l-1.2-5M19 7l2-2m-1 6.5h2M19 16l2 2"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6M10 6l2-2a5.65 5.65 0 1 1 8 8l-2 2M14 18l-2 2a5.65 5.65 0 1 1-8-8l2-2"/></symbol>
+    <symbol id="edit-icon" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></symbol>
+  </svg>
+</body>
+</html>
