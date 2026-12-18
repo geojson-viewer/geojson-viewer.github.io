@@ -1,4 +1,5 @@
 import { banners, emailParts } from '../sponsors.js'
+import { t } from './i18n.js'
 
 function deadline(value) {
   if (value == null || value === '') return Infinity
@@ -9,13 +10,22 @@ function deadline(value) {
 
 function showBanners(container) {
   const scheduled = new Map()
-  for (const { image, url, name, width, height, expiresAt } of banners) {
+  for (const { image, url, name, width, height, expiresAt, attributeClicks } of banners) {
     const end = deadline(expiresAt)
     if (!(end > Date.now())) continue
     if (!/^https:\/\//i.test(url) || !/^[\w.-]+\.(png|jpe?g|webp)$/i.test(image)) continue
     const link = document.createElement('a')
     link.href = url
-    link.rel = 'sponsored nofollow noopener noreferrer'
+    link.rel = 'sponsored nofollow noopener'
+    if (attributeClicks) {
+      const destination = new URL(url)
+      if (!destination.searchParams.has('utm_content')) {
+        destination.searchParams.append('utm_content', t.lang + '--right-banner')
+        link.href = destination.href
+      }
+    } else {
+      link.relList.add('noreferrer')
+    }
     link.target = '_blank'
     const logo = width && height ? new Image(width, height) : new Image()
     logo.onerror = () => link.remove()

@@ -8,6 +8,7 @@ export const banners = [
   {
     name: 'BeniTanı', image: 'benitani.png', width: 741, height: 239,
     url: 'https://benitaniapp.com/download?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner',
+    attributeClicks: true,
     expiresAt: null,
   },
 ]

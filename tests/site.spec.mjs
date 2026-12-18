@@ -147,14 +147,18 @@ test('theme, FAQ and sponsorship email work without exposing the address before 
   await expect(inquiry).toHaveText('')
 })
 
-test('BeniTanı uses the local artwork and the published site as its campaign source', async ({ page }) => {
-  await page.goto('/tr/')
-  await expect(page.locator('.partner-card .partner-rate')).toHaveText('$19 / ay')
+test('BeniTanı preserves the campaign and attributes each click to the page language', async ({ page }) => {
   const link = page.locator('#partners a[href^="https://benitaniapp.com/"]')
-  await expect(link).toHaveAttribute('href',
-    'https://benitaniapp.com/download?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner')
-  await expect(link).toHaveAttribute('target', '_blank')
-  await expect(link).toHaveAttribute('rel', /sponsored/)
+  const campaign = 'https://benitaniapp.com/download?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner'
+  for (const lang of ['en', 'de', 'ru', 'ja', 'tr']) {
+    await page.goto(lang === 'en' ? '/' : '/' + lang + '/')
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'strict-origin-when-cross-origin')
+    await expect(link).toHaveAttribute('href', campaign + '&utm_content=' + lang + '--right-banner')
+    await expect(link).toHaveAttribute('rel', 'sponsored nofollow noopener')
+    await expect(link).toHaveAttribute('target', '_blank')
+  }
+  await expect(page.locator('.partner-card .partner-rate')).toHaveText('$19 / ay')
   const logo = link.locator('img')
   await expect(logo).toHaveAttribute('alt', 'BeniTanı')
   await expect(logo).toHaveAttribute('src', '/banners/benitani.png')
@@ -176,7 +180,8 @@ test('configured banners use local images and the contact is assembled on demand
   await page.route('**/banners/example.png', route => route.fulfill({ path: 'dist/icons/icon-192.png' }))
   await page.goto('/')
   await expect(page.locator('#partners a')).toHaveCount(1)
-  await expect(page.locator('#partners a')).toHaveAttribute('rel', /sponsored/)
+  await expect(page.locator('#partners a')).toHaveAttribute('href', 'https://example.org/')
+  await expect(page.locator('#partners a')).toHaveAttribute('rel', 'sponsored nofollow noopener noreferrer')
   await expect(page.locator('#partners img')).toHaveAttribute('src', '/banners/example.png')
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await page.locator('.partner-card').click()
