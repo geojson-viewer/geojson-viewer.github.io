@@ -229,29 +229,44 @@ dialog select, #properties textarea, dialog input:not([type=checkbox]), #list-pa
 #how, #faq { max-width: 1060px; margin-inline: auto; }
 dialog [role=alert] { color: #c24735; }
 #consent-banner {
-  position: fixed; z-index: 1010; bottom: max(16px, env(safe-area-inset-bottom)); inset-inline: 0;
-  margin-inline: auto; width: min(580px, 100% - 24px); max-height: 60vh; overflow: auto;
+  --gap: max(16px, env(safe-area-inset-bottom));
+  position: fixed; z-index: 1010; bottom: var(--gap); inset-inline: 0;
+  margin-inline: auto; width: min(580px, 100% - 24px);
+  max-height: calc(100vh - var(--gap) - 16px);
+  max-height: calc(100dvh - var(--gap) - max(16px, env(safe-area-inset-top)));
+  overflow: auto; overscroll-behavior: contain;
   display: flex; gap: 16px; padding: 20px; border: 1px solid var(--border);
   color: var(--ink); background: var(--page); box-shadow: 0 8px 36px #10232529; border-radius: 16px;
 }
+#consent-banner.expanded { width: min(640px, 100% - 24px); }
+.consent-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #consent-banner h2 { font-size: 18px; padding-inline-end: 32px; }
 #consent-banner p { font-size: 14px; margin: 6px 0 14px; color: var(--body); padding-inline-end: 16px; }
 #consent-close { position: absolute; top: 8px; inset-inline-end: 8px; }
 .consent-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.consent-actions button { font-size: 14px; min-height: 36px; height: auto; padding: 8px 12px; }
+.consent-actions button, #privacy-apply { font-size: 14px; min-height: 36px; height: auto; padding: 8px 12px; }
 .consent-actions .text-link { text-decoration: underline; text-underline-offset: 3px; color: var(--body); }
-.consent { font-size: 14px; margin: 16px 0 0; padding: 0; border: none; }
-.consent legend { font-weight: 700; }
-.consent label { display: flex; align-items: center; gap: 10px; padding: 12px; cursor: pointer; border-radius: 9px; border: 1px solid var(--border); margin-top: 7px; }
+.consent-map { display: block; font-size: 14px; font-weight: 700; }
+#preference {
+  display: block; width: 100%; margin: 6px 0 14px; padding: 9px 10px; font-weight: 400;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--page);
+}
+.consent { min-width: 0; font-size: 14px; margin: 0 0 14px; padding: 0; border: none; }
+.consent legend { font-weight: 700; padding: 0; }
+.consent label { display: flex; align-items: center; gap: 10px; padding: 10px; cursor: pointer; border-radius: 9px; border: 1px solid var(--border); margin-top: 7px; }
 .consent label:hover { background: var(--faint); }
 .consent input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
-.viewing #consent-banner { display: none; }
-body:has(#privacy[open]) #consent-banner { display: none; }
+.viewing #consent-banner:not(.expanded) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #consent-banner, #privacy { animation: consent-enter .18s ease-out; }
+  @keyframes consent-enter { from { opacity: 0; transform: translateY(12px); } }
+}
 @media (max-width: 600px) {
   #consent-banner { padding: 14px; }
   #consent-banner img { display: none; }
   .consent-actions { gap: 6px; }
   .consent-actions button { padding: 7px 9px; font-size: 13px; }
+  #privacy-apply { width: 100%; }
 }
 [dir=rtl] .layout { direction: ltr; }
 [dir=rtl] main, [dir=rtl] aside { direction: rtl; }

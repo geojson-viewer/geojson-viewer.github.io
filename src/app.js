@@ -30,6 +30,7 @@ function notify(text = '') {
 $('#notice button').onclick = () => notify()
 
 function showViewer(visible) {
+  closePrivacy()
   document.body.classList.toggle('viewing', visible)
   $('#landing').hidden = visible
   $('#viewer').hidden = !visible
@@ -272,7 +273,7 @@ const resetSearch = setupSearch(place => viewer.locate(place), () => {
   gallery.close()
 })
 
-setupConsent(gallery, canReplace, () => setDirty(false))
+const closePrivacy = setupConsent(gallery, canReplace, () => setDirty(false))
 
 setupSponsors()
 

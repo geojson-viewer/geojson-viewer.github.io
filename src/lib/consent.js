@@ -28,17 +28,35 @@ export function setupConsent(gallery, canReload, beforeReload) {
     }
   }
 
+  const triggers = document.querySelectorAll('.privacy')
+  let opener
+  function expand(active) {
+    settings.hidden = !active
+    $('#consent-prompt').hidden = active
+    banner.classList.toggle('expanded', active)
+    for (const button of triggers) button.setAttribute('aria-expanded', String(active))
+    banner.scrollTop = 0
+  }
+
+  function closeSettings() {
+    if (settings.hidden) return
+    expand(false)
+    banner.hidden = !supported || !!choice
+    opener?.focus({ preventScroll: true })
+    opener = null
+  }
+
   function save(next) {
     const reload = $('.umami') && (next === 'deny' || (choice === 'allow' && next === 'usage'))
     if (reload && !canReload()) return
-    banner.hidden = true
-    if (settings.open) {
+    if (!settings.hidden) {
       // Reapplying a blank background must also clear manually enabled overlays.
       if (provider.value !== preference.value || preference.value === 'none') gallery.select(preference.value)
-      settings.close()
     }
-    if (!supported) return
     choice = next
+    closeSettings()
+    banner.hidden = true
+    if (!supported) return
     try { localStorage.setItem('analytics', next) } catch {
       if (!reload) return
     }
@@ -49,23 +67,32 @@ export function setupConsent(gallery, canReload, beforeReload) {
   }
 
   $('#consent-accept').onclick = () => save('allow')
-  $('#consent-close').onclick = () => save('deny')
+  $('#consent-close').onclick = () => settings.hidden ? save('deny') : closeSettings()
   usage.onchange = () => {
     replay.disabled = !usage.checked
     if (!usage.checked) replay.checked = false
   }
-  for (const button of document.querySelectorAll('.privacy')) {
+  for (const button of triggers) {
     button.onclick = () => {
-      preference.value = provider.value
-      usage.checked = choice !== 'deny'
-      replay.checked = !choice || choice === 'allow'
-      replay.disabled = !usage.checked
-      settings.showModal()
+      if (settings.hidden) {
+        opener = button
+        preference.value = provider.value
+        usage.checked = choice !== 'deny'
+        replay.checked = !choice || choice === 'allow'
+        replay.disabled = !usage.checked
+        banner.hidden = false
+        expand(true)
+      }
+      $('#consent-title').focus({ preventScroll: true })
     }
     button.disabled = false
   }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('dialog[open]')) closeSettings()
+  })
   $('#privacy-apply').onclick = () => save(!usage.checked ? 'deny' : replay.checked ? 'allow' : 'usage')
   if (supported && !choice) {
     setTimeout(() => { if (!choice) banner.hidden = false }, 600)
   } else start()
+  return closeSettings
 }

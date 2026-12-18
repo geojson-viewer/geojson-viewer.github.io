@@ -80,7 +80,7 @@
             <button id="browse" class="btn primary"><svg><use href="#folder"/></svg>{{open}}</button>
             <button id="from-url" class="btn"><svg><use href="#link"/></svg>{{url}}</button>
           </div>
-          <button class="privacy" disabled aria-haspopup="dialog"><svg><use href="#shield"/></svg>{{local}}<svg class="small"><use href="#info"/></svg></button>
+          <button class="privacy" disabled aria-controls="privacy" aria-expanded="false"><svg><use href="#shield"/></svg>{{local}}<svg class="small"><use href="#info"/></svg></button>
         </section>
         <button id="sample" class="text-link"><svg><use href="#map-icon"/></svg>{{sample}}</button>
         <section id="how">
@@ -174,7 +174,7 @@
   </div>
   <footer class="wrap">
     <span>© GeoJSON Viewer</span>
-    <button class="privacy" disabled>{{privacy}}</button>
+    <button class="privacy" disabled aria-controls="privacy" aria-expanded="false">{{privacy}}</button>
     <a href="https://github.com/geojson-viewer/geojson-viewer.github.io" target="_blank" rel="noopener">GitHub <svg class="small"><use href="#arrow"/></svg></a>
   </footer>
   <div id="drag-overlay" hidden>{{drop}}</div>
@@ -188,27 +188,27 @@
   <section id="consent-banner" class="rr-block" aria-labelledby="consent-title" hidden>
     <button class="icon" id="consent-close" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
     <img src="/assets/logo.svg" alt="" width="42" height="42">
-    <div>
-      <h2 id="consent-title">{{privacy}}</h2>
-      <p>{{consent}}</p>
-      <div class="consent-actions">
-        <button class="btn primary" id="consent-accept">{{acceptAll}}</button>
-        <button class="text-link privacy" disabled aria-haspopup="dialog">{{customize}}</button>
+    <div class="consent-body">
+      <h2 id="consent-title" tabindex="-1">{{privacy}}</h2>
+      <div id="consent-prompt">
+        <p>{{consent}}</p>
+        <div class="consent-actions">
+          <button class="btn primary" id="consent-accept">{{acceptAll}}</button>
+          <button class="text-link privacy" disabled aria-controls="privacy" aria-expanded="false">{{customize}}</button>
+        </div>
+      </div>
+      <div id="privacy" hidden>
+        <p>{{privacyAnswer}}</p>
+        <label class="consent-map">{{provider}}<select id="preference"></select></label>
+        <fieldset class="consent">
+          <legend>Umami</legend>
+          <label><input type="checkbox" id="analytics" checked> {{usage}}</label>
+          <label><input type="checkbox" id="replay" checked> {{replay}}</label>
+        </fieldset>
+        <button class="btn primary" id="privacy-apply">{{save}}</button>
       </div>
     </div>
   </section>
-  <dialog class="rr-block" id="privacy" aria-labelledby="privacy-title">
-    <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
-    <h2 id="privacy-title">{{privacy}}</h2>
-    <p>{{privacyAnswer}}</p>
-    <label>{{provider}}<select id="preference"></select></label>
-    <fieldset class="consent">
-      <legend>Umami</legend>
-      <label><input type="checkbox" id="analytics" checked> {{usage}}</label>
-      <label><input type="checkbox" id="replay" checked> {{replay}}</label>
-    </fieldset>
-    <button class="btn primary" id="privacy-apply">{{save}}</button>
-  </dialog>
   <dialog class="rr-block" id="remote" aria-labelledby="remote-title">
     <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
     <h2 id="remote-title">{{url}}</h2>
