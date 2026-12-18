@@ -117,7 +117,7 @@ aside { padding: 42px var(--gutter); border-left: 1px solid var(--line); }
 aside h2 { display: flex; align-items: center; gap: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--body); }
 aside h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .partner-card, #partners a { display: block; width: 100%; margin-top: 18px; border-radius: 14px; overflow: hidden; }
-#partners img { display: block; width: 100%; }
+#partners img { display: block; width: 100%; height: auto; }
 .partner-card {
   padding: 30px 16px clamp(90px, 7.7vw, 112px);
   background: var(--faint) url(/assets/hills.svg) center bottom / 100% auto no-repeat;

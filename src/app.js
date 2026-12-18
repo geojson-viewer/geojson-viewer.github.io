@@ -274,13 +274,14 @@ const resetSearch = setupSearch(place => viewer.locate(place), () => {
 
 setupConsent(gallery, canReplace, () => setDirty(false))
 
-for (const { image, url, name } of banners) {
+for (const { image, url, name, width, height } of banners) {
   if (!/^https:\/\//i.test(url) || !/^[\w.-]+\.(png|jpe?g|webp)$/i.test(image)) continue
   const link = document.createElement('a')
   link.href = url
   link.rel = 'sponsored nofollow noopener noreferrer'
   link.target = '_blank'
-  const logo = new Image()
+  const logo = width && height ? new Image(width, height) : new Image()
+  logo.onerror = () => link.remove()
   logo.alt = name
   logo.src = '/banners/' + image
   link.append(logo)

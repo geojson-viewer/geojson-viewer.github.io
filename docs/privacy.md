@@ -18,6 +18,8 @@ Theme and consent settings use local storage. If it is unavailable, analytics st
 
 Use **Your ad here** on the site to ask about placement. The current inquiry link opens a public GitHub issue draft. Please omit private details.
 
-To publish an approved banner, place a PNG, JPEG or WebP in `banners/` and add an entry to `banners` in [src/sponsors.js](../src/sponsors.js). Each entry has a descriptive `name`, the local image filename in `image`, and an HTTPS destination in `url`. Links carry the sponsored and nofollow attributes. The sidebar moves below the viewer on smaller screens.
+To publish an approved banner, place a PNG, JPEG or WebP in `banners/` and add an entry to `banners` in [src/sponsors.js](../src/sponsors.js). Each entry has a descriptive `name`, the local image filename in `image`, and an HTTPS destination in `url`. Set the original image width and height to reserve space while it loads. Links carry the sponsored and nofollow attributes. The sidebar moves below the viewer on smaller screens.
+
+The BeniTanı link uses `utm_source=geojson-viewer.github.io`, `utm_medium=banner` and `utm_campaign=right_banner` on all screen sizes. The image loads from this site. The destination receives these fixed tags when you follow the link.
 
 To enable email inquiries, configure `emailParts` in the same file. The dialog joins the parts when opened. This reduces exposure to simple address scrapers, but the address is still public.

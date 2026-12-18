@@ -124,6 +124,22 @@ test('theme, FAQ and sponsorship contact work without a configured address', asy
   await expect(page.locator('#sponsor')).toBeHidden()
 })
 
+test('BeniTanı uses the local artwork and the published site as its campaign source', async ({ page }) => {
+  await page.goto('/tr/')
+  const link = page.locator('#partners a[href^="https://benitaniapp.com/"]')
+  await expect(link).toHaveAttribute('href',
+    'https://benitaniapp.com/?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner')
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', /sponsored/)
+  const logo = link.locator('img')
+  await expect(logo).toHaveAttribute('alt', 'BeniTanı')
+  await expect(logo).toHaveAttribute('src', '/banners/benitani.png')
+  await logo.evaluate(image => image.decode())
+  await expect(logo).toBeVisible()
+  const ratio = await logo.evaluate(image => image.width / image.height)
+  expect(ratio).toBeCloseTo(741 / 239, 1)
+})
+
 test('configured banners use local images and the contact is assembled on demand', async ({ page }) => {
   await page.route('**/src/sponsors.js?v=*', route => route.fulfill({
     contentType: 'text/javascript',
