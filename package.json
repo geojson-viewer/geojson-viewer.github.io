@@ -20,6 +20,7 @@
     "amphtml-validator": "1.0.38",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
+    "flag-icons": "7.9.0",
     "gcoord": "1.0.8",
     "leaflet": "1.9.4",
     "leaflet-geosearch": "5.4.0",

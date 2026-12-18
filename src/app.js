@@ -1,3 +1,4 @@
+import { setupLanguages } from './lib/languages.js'
 import { readFile } from './lib/geojson.js'
 import { setupSponsors } from './lib/sponsorship.js'
 import { editFeature } from './editor/feature.js'
@@ -149,12 +150,11 @@ $('#remote form').onsubmit = event => {
   openFile(null, url)
 }
 remote.onclose = () => { $('#remote input').value = '' }
-$('#languages').onchange = event => {
-  if (canReplace()) {
-    setDirty(false)
-    location.assign(event.target.value)
-  } else event.target.value = location.pathname
-}
+setupLanguages(() => {
+  if (!canReplace()) return false
+  setDirty(false)
+  return true
+})
 
 function closeFile() {
   if (!canReplace()) return

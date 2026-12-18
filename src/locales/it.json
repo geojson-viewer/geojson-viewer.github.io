@@ -70,6 +70,7 @@
   "skipped": "Ignorati",
   "fileType": "Scegli un file .geojson, .json, .gpx, .zip, .kml o .kmz non vuoto.",
   "language": "Lingua",
+  "noLanguages": "Nessuna lingua corrispondente.",
   "key": "Chiave API",
   "offline": "Posso lavorare offline?",
   "offlineText": "Dopo la prima visita puoi aprire file locali offline. Mappe online e ricerca richiedono una connessione.",

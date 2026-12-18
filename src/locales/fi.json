@@ -70,6 +70,7 @@
   "skipped": "Ohitettu",
   "fileType": "Valitse .geojson, .json, .gpx, .zip, .kml- tai .kmz-tiedosto, joka ei ole tyhjä.",
   "language": "Kieli",
+  "noLanguages": "Vastaavia kieliä ei löytynyt.",
   "key": "API-avain",
   "offline": "Voinko käyttää tätä ilman verkkoa?",
   "offlineText": "Ensimmäisen käynnin jälkeen paikalliset tiedostot avautuvat ilman verkkoa. Verkkokartat ja haku vaativat yhteyden.",

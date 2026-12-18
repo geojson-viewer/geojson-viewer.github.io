@@ -70,6 +70,7 @@
   "skipped": "Ötürüldü",
   "fileType": "Boş olmayan .geojson, .json, .gpx, .zip, .kml və ya .kmz faylı seçin.",
   "language": "Dil",
+  "noLanguages": "Uyğun dil tapılmadı.",
   "key": "API açarı",
   "offline": "İnternetsiz işləmək olarmı?",
   "offlineText": "İlk ziyarətdən sonra yerli faylları oflayn aça bilərsiniz. Onlayn xəritələr və axtarış üçün internet lazımdır.",

@@ -40,6 +40,12 @@ for (const [lang, url] of variants) {
   const urls = [...html.matchAll(/(?:href|src)="(\/(?:src|vendor)\/[^"]+\.(?:js|css))([^"]*)"/g)]
   assert.ok(urls.length >= 4, lang)
   for (const [, path, search] of urls) assert.equal(search, query, lang + ' ' + path)
+  const region = new Intl.Locale(lang).maximize().region.toLowerCase()
+  const flag = '/icons/flag-' + region + '.svg'
+  assert.ok(worker.includes(flag), 'Missing offline flag for ' + lang)
+  assert.ok(html.includes('src="' + flag + '" alt="" width="20"'), lang)
+  assert.match(await read(flag.slice(1)), /<svg\b/)
+  assert.equal((html.match(/<a [^>]*hreflang="/g) ?? []).length, languages.length)
   const amp = await read(dir + 'amp/index.html')
   const manifest = JSON.parse(await read(dir + 'manifest.webmanifest'))
   const entry = entries.find(item => item.includes('<loc>' + url + '</loc>'))

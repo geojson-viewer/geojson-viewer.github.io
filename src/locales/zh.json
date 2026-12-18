@@ -70,6 +70,7 @@
   "skipped": "已跳过",
   "fileType": "请选择非空的 .geojson、.json、.gpx、.zip、.kml 或 .kmz 文件。",
   "language": "语言",
+  "noLanguages": "未找到匹配的语言。",
   "key": "API 密钥",
   "offline": "可以离线使用吗？",
   "offlineText": "首次访问后可以离线打开本地文件。在线地图和地点搜索需要网络连接。",

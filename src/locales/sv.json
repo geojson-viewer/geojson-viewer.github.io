@@ -70,6 +70,7 @@
   "skipped": "Överhoppade",
   "fileType": "Välj en .geojson, .json, .gpx, .zip, .kml- eller .kmz-fil med innehåll.",
   "language": "Språk",
+  "noLanguages": "Inga matchande språk.",
   "key": "API-nyckel",
   "offline": "Kan jag arbeta offline?",
   "offlineText": "Efter första besöket kan du öppna lokala filer offline. Onlinekartor och sökningar kräver internet.",

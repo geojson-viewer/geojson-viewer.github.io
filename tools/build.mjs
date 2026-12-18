@@ -27,7 +27,7 @@ const locales = await Promise.all(files.map(async file => {
   const canonical = new URL(path, origin).href
   const dir = ['ar', 'he', 'fa', 'ur'].includes(data.lang) ? 'rtl' : 'ltr'
   const region = new Intl.Locale(data.lang).maximize().region
-  return { data, canonical, path, dir, og: data.lang + '_' + region }
+  return { data, canonical, path, dir, region, og: data.lang + '_' + region }
 }))
 const english = locales.find(l => l.data.lang === 'en').data
 for (const { data } of locales) {
@@ -81,10 +81,29 @@ async function copyLicenses(inputs) {
 await emit('robots.txt', render(await source('robots.txt'), { origin }))
 await emit('sitemap.xml', render(await source('sitemap.xml'), { entries }))
 
-for (const { data, canonical, path, dir, og } of locales) {
+// Use the same representative region as the page metadata.
+const flags = [...new Set(locales.map(locale => locale.region))]
+const flagPath = region => '/icons/flag-' + region.toLowerCase() + '.svg'
+await Promise.all(flags.map(region =>
+  copyFile('node_modules/flag-icons/flags/4x3/' + region.toLowerCase() + '.svg', destination + flagPath(region))))
+await copyFile('node_modules/flag-icons/LICENSE', destination + '/vendor/flag-icons.LICENSE.txt')
+const englishNames = new Intl.DisplayNames(['en'], { type: 'language' })
+
+for (const { data, canonical, path, dir, og, region } of locales) {
   const fields = Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string').map(([k, value]) => [k, escape(value)]))
-  const options = locales.map(l => '<option lang="' + l.data.lang + '" value="' + l.path + '"' +
-    (l.path === path ? ' selected' : '') + '>' + escape(l.data.name) + '</option>').join('')
+  const translated = new Intl.DisplayNames([data.lang], { type: 'language' })
+  const options = [...locales].sort((a, b) => {
+    if (a.path === path || b.path === path) return Number(b.path === path) - Number(a.path === path)
+    return a.data.name.localeCompare(b.data.name, data.lang)
+  }).map(item => {
+    const { lang, name } = item.data
+    const names = new Set([translated.of(lang), englishNames.of(lang)])
+    const active = item.path === path ? ' aria-current="page"' : ''
+    return '<a href="' + item.path + '" lang="' + lang + '" hreflang="' + lang + '"' + active +
+      ' data-names="' + escape([...names].join(' ')) + '">' +
+      '<img loading="lazy" src="' + flagPath(item.region) + '" width="24" height="18" alt="">' +
+      '<bdi>' + escape(name) + '</bdi></a>'
+  }).join('\n              ')
   const ogLocales = locales.map(l => '<meta property="og:locale' + (og === l.og ? '' : ':alternate') +
     '" content="' + l.og + '">').join('\n  ')
   const names = new Intl.DisplayNames([data.lang], { type: 'region' })
@@ -97,6 +116,7 @@ for (const { data, canonical, path, dir, og } of locales) {
     style: 'currency', currency: 'USD', maximumFractionDigits: 0,
   }).format(monthlyPriceUSD)
   const page = { ...fields, price, dir, origin, path, canonical, tileHosts, options, ogLocales, assetQuery,
+    flag: flagPath(region), languageCount: String(locales.length),
     ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
   const prefix = path.slice(1)
@@ -137,6 +157,7 @@ await build({ ...options, entryPoints: [...entriesFor('.css'), 'vendor/leaflet.c
 
 const pages = locales.map(l => l.path)
 const assets = [
+  ...flags.map(flagPath),
   ...modules.map(file => '/src/' + file), '/src/geojson.js', '/src/map.js',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/fflate.js', '/vendor/dm-sans.woff2',
   ...new Set(Object.entries(layers).flatMap(([id, layer]) =>

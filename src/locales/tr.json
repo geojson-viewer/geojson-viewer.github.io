@@ -70,6 +70,7 @@
   "skipped": "Atlanan",
   "fileType": "Boş olmayan bir .geojson, .json, .gpx, .zip, .kml veya .kmz dosyası seçin.",
   "language": "Dil",
+  "noLanguages": "Eşleşen dil bulunamadı.",
   "key": "API anahtarı",
   "offline": "Çevrimdışı kullanabilir miyim?",
   "offlineText": "İlk ziyaretten sonra yerel dosyaları çevrimdışı açabilirsiniz. Çevrimiçi harita ve arama için bağlantı gerekir.",

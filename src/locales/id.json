@@ -70,6 +70,7 @@
   "skipped": "Dilewati",
   "fileType": "Pilih berkas .geojson, .json, .gpx, .zip, .kml atau .kmz yang tidak kosong.",
   "language": "Bahasa",
+  "noLanguages": "Tidak ada bahasa yang cocok.",
   "key": "Kunci API",
   "offline": "Bisa digunakan tanpa internet?",
   "offlineText": "Setelah kunjungan pertama, berkas lokal dapat dibuka secara luring. Peta daring dan pencarian memerlukan internet.",

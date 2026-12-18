@@ -70,6 +70,7 @@
   "skipped": "Overgeslagen",
   "fileType": "Kies een niet-leeg .geojson, .json, .gpx, .zip, .kml- of .kmz-bestand.",
   "language": "Taal",
+  "noLanguages": "Geen overeenkomende talen.",
   "key": "API-sleutel",
   "offline": "Kan ik offline werken?",
   "offlineText": "Na het eerste bezoek kun je lokale bestanden offline openen. Online kaarten en zoeken vereisen internet.",

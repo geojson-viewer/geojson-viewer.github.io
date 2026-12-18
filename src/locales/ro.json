@@ -70,6 +70,7 @@
   "skipped": "Omise",
   "fileType": "Alege un fișier .geojson, .json, .gpx, .zip, .kml sau .kmz care nu este gol.",
   "language": "Limbă",
+  "noLanguages": "Nu s-a găsit nicio limbă corespunzătoare.",
   "key": "Cheie API",
   "offline": "Pot lucra offline?",
   "offlineText": "După prima vizită poți deschide fișiere locale offline. Hărțile online și căutarea necesită internet.",

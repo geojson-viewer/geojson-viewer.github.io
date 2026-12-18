@@ -1,6 +1,6 @@
 # Using the viewer
 
-Choose **Open file** or drop a supported file onto the page. Try the [Istanbul sample](../assets/istanbul.geojson) to explore a map without your own file. The globe menu changes the interface language and navigates to that language's page.
+Choose **Open file** or drop a supported file onto the page. Try the [Istanbul sample](../assets/istanbul.geojson) to explore a map without your own file. Open the language menu in the header to search by name or language code. Each entry includes the native name and a flag. Press Enter to select the first match or Escape to close the menu.
 
 ## Supported files
 

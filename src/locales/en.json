@@ -70,6 +70,7 @@
   "skipped": "Skipped",
   "fileType": "Choose a non-empty .geojson, .json, .gpx, .zip, .kml or .kmz file.",
   "language": "Language",
+  "noLanguages": "No matching languages.",
   "key": "API key",
   "offline": "Can I work offline?",
   "offlineText": "After the first visit you can open local files offline. Online maps and search need a connection.",

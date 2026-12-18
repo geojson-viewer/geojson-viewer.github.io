@@ -70,6 +70,7 @@
   "skipped": "Preskočené",
   "fileType": "Vyberte neprázdny súbor .geojson, .json, .gpx, .zip, .kml alebo .kmz.",
   "language": "Jazyk",
+  "noLanguages": "Nenašiel sa žiadny zodpovedajúci jazyk.",
   "key": "Kľúč API",
   "offline": "Dá sa pracovať offline?",
   "offlineText": "Po prvej návšteve otvoríte miestne súbory aj offline. Online mapy a vyhľadávanie vyžadujú pripojenie.",

@@ -70,6 +70,7 @@
   "skipped": "Preskočeno",
   "fileType": "Odaberite .geojson, .json, .gpx, .zip, .kml ili .kmz datoteku koja nije prazna.",
   "language": "Jezik",
+  "noLanguages": "Nema odgovarajućih jezika.",
   "key": "API ključ",
   "offline": "Mogu li raditi bez interneta?",
   "offlineText": "Nakon prvog posjeta lokalne datoteke možete otvoriti izvan mreže. Za mrežne karte i pretraživanje potreban je internet.",

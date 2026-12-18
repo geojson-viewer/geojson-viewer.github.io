@@ -70,6 +70,7 @@
   "skipped": "Đã bỏ qua",
   "fileType": "Chọn tệp .geojson, .json, .gpx, .zip, .kml hoặc .kmz không trống.",
   "language": "Ngôn ngữ",
+  "noLanguages": "Không tìm thấy ngôn ngữ phù hợp.",
   "key": "Khóa API",
   "offline": "Có thể dùng ngoại tuyến không?",
   "offlineText": "Sau lần truy cập đầu tiên bạn có thể mở tệp cục bộ ngoại tuyến. Bản đồ trực tuyến và tìm kiếm cần có mạng.",

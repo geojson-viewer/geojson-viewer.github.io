@@ -70,6 +70,7 @@
   "skipped": "Kihagyva",
   "fileType": "Válasszon nem üres .geojson, .json, .gpx, .zip, .kml vagy .kmz fájlt.",
   "language": "Nyelv",
+  "noLanguages": "Nincs találat.",
   "key": "API-kulcs",
   "offline": "Használható offline?",
   "offlineText": "Az első látogatás után a helyi fájlok offline is megnyithatók. Az online térképekhez és a kereséshez internet kell.",

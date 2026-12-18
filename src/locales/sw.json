@@ -70,6 +70,7 @@
   "skipped": "Vimerukwa",
   "fileType": "Chagua faili ya .geojson, .json, .gpx, .zip, .kml au .kmz isiyo tupu.",
   "language": "Lugha",
+  "noLanguages": "Hakuna lugha inayolingana.",
   "key": "Ufunguo wa API",
   "offline": "Je, ninaweza kutumia bila intaneti?",
   "offlineText": "Baada ya ziara ya kwanza unaweza kufungua faili za ndani bila intaneti. Ramani za mtandaoni na utafutaji zinahitaji intaneti.",

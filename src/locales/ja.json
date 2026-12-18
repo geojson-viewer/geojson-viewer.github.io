@@ -70,6 +70,7 @@
   "skipped": "スキップ",
   "fileType": "空でない .geojson・.json・.gpx・.zip・.kml または .kmz ファイルを選択してください。",
   "language": "言語",
+  "noLanguages": "一致する言語がありません。",
   "key": "API キー",
   "offline": "オフラインでも使えますか？",
   "offlineText": "初回アクセス後は端末のファイルをオフラインで開けます。オンライン地図と場所の検索には接続が必要です。",

@@ -70,6 +70,7 @@
   "skipped": "Dilangkau",
   "fileType": "Pilih fail .geojson, .json, .gpx, .zip, .kml atau .kmz yang tidak kosong.",
   "language": "Bahasa",
+  "noLanguages": "Tiada bahasa yang sepadan.",
   "key": "Kunci API",
   "offline": "Boleh digunakan di luar talian?",
   "offlineText": "Selepas lawatan pertama, fail tempatan boleh dibuka di luar talian. Peta dalam talian dan carian memerlukan internet.",
