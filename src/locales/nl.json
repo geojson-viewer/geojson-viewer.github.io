@@ -17,6 +17,7 @@
     "terrain": "Terrein"
   },
   "addRow": "Rij toevoegen",
+  "dragPoint": "Versleep het punt om het te verplaatsen",
   "importFile": "Importeren",
   "overlays": "Extra kaartlagen",
   "acceptAll": "Alles accepteren",

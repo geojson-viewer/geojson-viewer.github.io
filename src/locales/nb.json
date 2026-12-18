@@ -17,6 +17,7 @@
     "terrain": "Terreng"
   },
   "addRow": "Legg til rad",
+  "dragPoint": "Dra i punktet for å flytte det",
   "importFile": "Importer",
   "overlays": "Ekstra kartlag",
   "acceptAll": "Godta alle",

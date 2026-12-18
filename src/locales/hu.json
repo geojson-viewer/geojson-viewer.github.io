@@ -17,6 +17,7 @@
     "terrain": "Domborzat"
   },
   "addRow": "Sor hozzáadása",
+  "dragPoint": "Húzással mozgathatja a pontot",
   "importFile": "Importálás",
   "overlays": "További rétegek",
   "acceptAll": "Összes elfogadása",

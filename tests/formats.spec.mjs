@@ -25,6 +25,68 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#privacy-apply').click()
 })
 
+async function dragPoint(page, dx, dy) {
+  const handle = page.locator('#mini-map .point-handle')
+  await handle.hover()
+  const box = await handle.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const values = () => page.locator('#vertices input').evaluateAll(fields => fields.map(input => input.value))
+  const before = await values()
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 8 })
+  // Coordinates follow the mouse before release, with elevation untouched.
+  await expect(page.locator('#vertices input').first()).not.toHaveValue(before[0])
+  const after = await values()
+  await page.mouse.up()
+  expect((Number(after[0]) - Number(before[0])) * dx).toBeGreaterThan(0)
+  expect((Number(after[1]) - Number(before[1])) * dy).toBeLessThan(0)
+  expect(after[2]).toBe(before[2])
+  const end = await handle.boundingBox()
+  expect(Math.abs(end.x - box.x - dx)).toBeLessThan(3)
+  expect(Math.abs(end.y - box.y - dy)).toBeLessThan(3)
+  expect(await values()).toEqual(after)
+  return after.filter(Boolean).map(Number)
+}
+
+test('dragging an existing point edits the draft and closing discards the move', async ({ page }) => {
+  await upload(page, 'single.geojson', JSON.stringify(point))
+  await page.locator('#edit').click()
+  const moved = await dragPoint(page, 55, -18)
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-draft').click()])
+  const content = await readFile(await download.path(), 'utf8')
+  expect(JSON.parse(content).features.at(0).geometry.coordinates).toEqual(moved)
+  await page.locator('#editor .dismiss').click()
+  await expect(page.locator('#filename')).not.toHaveClass(/dirty/)
+  await page.locator('#edit').click()
+  await expect(page.locator('#vertices input').first()).toHaveValue('28.5')
+  await expect(page.locator('#vertices input').nth(2)).toHaveValue('8')
+})
+
+test('dragging a new point updates the right row and persists on Apply', async ({ page }) => {
+  await page.locator('#sample').click()
+  await page.locator('#edit').click()
+  await expect(page.locator('#geometry')).toContainText('LineString')
+  await expect(page.locator('#mini-map .point-handle')).toHaveCount(0)
+  await page.locator('#add-row').click()
+  await expect(page.locator('#geometry')).toContainText('Drag the point')
+  await page.locator('#vertices input').first().fill('28.5')
+  const moved = await dragPoint(page, -50, 16)
+  expect(moved).toHaveLength(2)
+  await page.locator('#apply').click()
+  await expect(page.locator('#filename')).toHaveClass(/dirty/)
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()])
+  const content = await readFile(await download.path(), 'utf8')
+  expect(JSON.parse(content).features.at(-1).geometry.coordinates).toEqual(moved)
+  await page.locator('#edit').click()
+  await expect(page.locator('#mini-map .point-handle')).toHaveCount(0)
+  await page.locator('#edit-rows input').last().click()
+  await expect(page.locator('#mini-map .point-handle')).toBeVisible()
+  expect(Number(await page.locator('#vertices input').first().inputValue())).toBe(moved[0])
+  await page.locator('#reset').click()
+  await expect(page.locator('#mini-map .point-handle')).toHaveCount(0)
+})
+
 test('GeoJSON features, collections and raw geometries are editable and export native GeoJSON', async ({ page }) => {
   const remote = []
   page.on('request', request => {

@@ -17,6 +17,7 @@
     "terrain": "지형"
   },
   "addRow": "행 추가",
+  "dragPoint": "점을 드래그하여 이동하세요",
   "importFile": "가져오기",
   "overlays": "오버레이",
   "acceptAll": "모두 허용",

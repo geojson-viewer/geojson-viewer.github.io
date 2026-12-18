@@ -79,7 +79,7 @@ export function editTable(current, original, features, provider, apply, filename
   const filter = $('#filter-rows')
   const body = $('#edit-rows')
   const coords = $('#vertices')
-  let source, doc, nodes, active, selected, changed
+  let source, doc, nodes, active, selected, changed, placePoint
   const invalid = new Set()
   const L = window.L
   dialog.showModal()
@@ -97,6 +97,21 @@ export function editTable(current, original, features, provider, apply, filename
     drawing.clearLayers()
     const shapes = collectShapes(active.node.geometry)
     for (const shape of shapes) drawing.addLayer(draw(shape, active.feature.style))
+    if (placePoint) {
+      // Keep the styled canvas dot and give it a larger, draggable hit area.
+      const dot = drawing.getLayers()[0]
+      const handle = L.marker(dot.getLatLng(), {
+        icon: L.divIcon({ className: 'point-handle', iconSize: [40, 40] }),
+        title: t.dragPoint, draggable: true, keyboard: false,
+        autoPan: true, autoPanPadding: [24, 24],
+      }).addTo(drawing)
+      handle.on('drag', () => {
+        const position = handle.getLatLng()
+        dot.setLatLng(position)
+        placePoint(position)
+      })
+      handle.on('dragend', () => map.panInside(handle.getLatLng(), { padding: [22, 22], animate: false }))
+    }
     const bounds = drawing.getBounds()
     if (bounds.isValid()) map.fitBounds(bounds, { padding: [20, 20], maxZoom: 15, animate: false })
   }
@@ -105,27 +120,38 @@ export function editTable(current, original, features, provider, apply, filename
     error.textContent = error.hidden ? '' : t.coordinates + ' · ±180°, ±90°'
     return error.hidden
   }
-  function vertexRow(row, vertex, i) {
+  function vertexRow(row, vertex, i, singlePoint) {
     row.insertCell().textContent = i + 1
     const inputs = ['Lon', 'Lat', 'Z'].map((label, index) => {
       const input = field(row, label + ' ' + (i + 1), vertex.tuple[index])
       input.inputMode = 'decimal'
       input.oninput = () => {
-        const values = inputs.map(item => item.value.trim().replace(',', '.'))
-        if (!values[2]) values.pop()
-        const valid = values.every((v, k) => v && Number.isFinite(Number(v)) &&
-          Math.abs(Number(v)) <= [180, 90, Infinity][k])
-        row.classList.toggle('invalid', !valid)
-        if (valid) {
-          invalid.delete(row)
-          vertex.write(values)
-          changed = true
-          preview()
-        } else invalid.add(row)
-        validate()
+        if (write()) preview()
       }
       return input
     })
+    function write() {
+      const values = inputs.map(item => item.value.trim().replace(',', '.'))
+      if (!values[2]) values.pop()
+      const valid = values.every((v, k) => v && Number.isFinite(Number(v)) &&
+        Math.abs(Number(v)) <= [180, 90, Infinity][k])
+      row.classList.toggle('invalid', !valid)
+      if (valid) {
+        invalid.delete(row)
+        vertex.write(values)
+        changed = true
+      } else invalid.add(row)
+      validate()
+      return valid
+    }
+    if (singlePoint) {
+      placePoint = position => {
+        const { lat, lng } = position.wrap()
+        inputs[0].value = lng.toFixed(6)
+        inputs[1].value = lat.toFixed(6)
+        return write()
+      }
+    }
   }
   function select(row, item) {
     if (active === item || !validate()) return
@@ -134,9 +160,12 @@ export function editTable(current, original, features, provider, apply, filename
     active = item
     row.classList.add('selected')
     const points = vertices(item.node, doc)
-    $('#geometry').textContent = [...new Set(item.feature.shapes.map(s => s.type))].join(', ') +
-      ' · ' + t.coordinates + ' (' + points.length + ')'
-    rows(coords, points, vertexRow)
+    const shapes = item.feature.shapes
+    const singlePoint = points.length === 1 && shapes.length === 1 && shapes[0].type === 'Point'
+    $('#geometry').textContent = [...new Set(shapes.map(s => s.type))].join(', ') + ' · ' +
+      (singlePoint ? t.dragPoint : t.coordinates + ' (' + points.length + ')')
+    placePoint = null
+    rows(coords, points, (row, vertex, i) => vertexRow(row, vertex, i, singlePoint))
     preview()
   }
   function render(focus = 0) {
@@ -168,6 +197,7 @@ export function editTable(current, original, features, provider, apply, filename
       message.colSpan = 3
       message.textContent = t.empty
       coords.replaceChildren()
+      placePoint = null
       drawing.clearLayers()
       $('#geometry').textContent = ''
     }
@@ -215,14 +245,8 @@ export function editTable(current, original, features, provider, apply, filename
       }))
     } catch (e) { showError(e) }
   }
-  // A click on the preview places a single point without changing its elevation.
   map.on('click', event => {
-    if (!active || active.feature.shapes.length !== 1 || active.feature.shapes[0].type !== 'Point') return
-    const { lat, lng } = event.latlng.wrap()
-    const inputs = coords.querySelectorAll('input')
-    inputs[0].value = lng.toFixed(6)
-    inputs[1].value = lat.toFixed(6)
-    inputs[0].dispatchEvent(new Event('input'))
+    if (placePoint?.(event.latlng)) preview()
   })
   $('#export-draft').onclick = () => {
     if (!validate()) return

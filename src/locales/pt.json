@@ -17,6 +17,7 @@
     "terrain": "Relevo"
   },
   "addRow": "Adicionar linha",
+  "dragPoint": "Arraste o ponto para movê-lo",
   "importFile": "Importar",
   "overlays": "Sobreposições",
   "acceptAll": "Aceitar tudo",

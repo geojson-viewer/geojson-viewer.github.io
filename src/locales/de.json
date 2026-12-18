@@ -17,6 +17,7 @@
     "terrain": "Gelände"
   },
   "addRow": "Zeile hinzufügen",
+  "dragPoint": "Punkt zum Verschieben ziehen",
   "importFile": "Importieren",
   "overlays": "Zusatzebenen",
   "acceptAll": "Alle akzeptieren",

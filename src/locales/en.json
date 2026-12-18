@@ -17,6 +17,7 @@
     "terrain": "Terrain"
   },
   "addRow": "Add row",
+  "dragPoint": "Drag the point to move it",
   "importFile": "Import",
   "overlays": "Overlays",
   "acceptAll": "Accept all",

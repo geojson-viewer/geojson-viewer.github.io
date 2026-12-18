@@ -17,6 +17,7 @@
     "terrain": "Medan"
   },
   "addRow": "Tambah baris",
+  "dragPoint": "Seret titik untuk memindahkannya",
   "importFile": "Impor",
   "overlays": "Lapisan tambahan",
   "acceptAll": "Terima semua",

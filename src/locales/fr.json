@@ -17,6 +17,7 @@
     "terrain": "Relief"
   },
   "addRow": "Ajouter une ligne",
+  "dragPoint": "Faites glisser le point pour le déplacer",
   "importFile": "Importer",
   "overlays": "Calques superposés",
   "acceptAll": "Tout accepter",

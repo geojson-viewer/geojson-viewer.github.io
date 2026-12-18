@@ -17,6 +17,7 @@
     "terrain": "Relieve"
   },
   "addRow": "Añadir fila",
+  "dragPoint": "Arrastra el punto para moverlo",
   "importFile": "Importar",
   "overlays": "Capas superpuestas",
   "acceptAll": "Aceptar todo",

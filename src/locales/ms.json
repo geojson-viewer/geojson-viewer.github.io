@@ -17,6 +17,7 @@
     "terrain": "Bentuk muka bumi"
   },
   "addRow": "Tambah baris",
+  "dragPoint": "Seret titik untuk mengalihkannya",
   "importFile": "Import",
   "overlays": "Lapisan tambahan",
   "acceptAll": "Terima semua",

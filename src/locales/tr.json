@@ -17,6 +17,7 @@
     "terrain": "Arazi"
   },
   "addRow": "Satır ekle",
+  "dragPoint": "Noktayı sürükleyerek taşıyın",
   "importFile": "İçe aktar",
   "overlays": "Ek katmanlar",
   "acceptAll": "Tümünü kabul et",

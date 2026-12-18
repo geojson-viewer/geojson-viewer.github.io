@@ -17,6 +17,7 @@
     "terrain": "Relief"
   },
   "addRow": "Adaugă rând",
+  "dragPoint": "Trageți punctul pentru a-l muta",
   "importFile": "Importă",
   "overlays": "Straturi suplimentare",
   "acceptAll": "Acceptă tot",

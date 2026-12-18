@@ -17,6 +17,7 @@
     "terrain": "Terræn"
   },
   "addRow": "Tilføj række",
+  "dragPoint": "Træk i punktet for at flytte det",
   "importFile": "Importér",
   "overlays": "Ekstra lag",
   "acceptAll": "Acceptér alle",

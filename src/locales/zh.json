@@ -17,6 +17,7 @@
     "terrain": "地形"
   },
   "addRow": "添加行",
+  "dragPoint": "拖动点以移动位置",
   "importFile": "导入",
   "overlays": "叠加图层",
   "acceptAll": "全部接受",

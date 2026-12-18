@@ -17,6 +17,7 @@
     "terrain": "Teren"
   },
   "addRow": "Dodaj wiersz",
+  "dragPoint": "Przeciągnij punkt, aby go przesunąć",
   "importFile": "Importuj",
   "overlays": "Nakładki",
   "acceptAll": "Akceptuj wszystkie",

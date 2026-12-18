@@ -17,6 +17,7 @@
     "terrain": "Terén"
   },
   "addRow": "Přidat řádek",
+  "dragPoint": "Bod přesunete přetažením",
   "importFile": "Importovat",
   "overlays": "Překryvné vrstvy",
   "acceptAll": "Přijmout vše",

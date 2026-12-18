@@ -17,6 +17,7 @@
     "terrain": "التضاريس"
   },
   "addRow": "إضافة صف",
+  "dragPoint": "اسحب النقطة لنقلها",
   "importFile": "استيراد",
   "overlays": "طبقات إضافية",
   "acceptAll": "قبول الكل",

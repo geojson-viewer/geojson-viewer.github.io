@@ -45,6 +45,6 @@ After the service worker installs, reopen the viewer and choose a local file. **
 
 ## Extending a document
 
-In **Edit**, **Add row** appends a point at the center of the preview. Enter its name and coordinates, or click the mini map to move a single point. **Import** appends features from another supported file to the draft. Pick a dataset for mixed ZIP archives. Feature IDs remain unchanged, so check for duplicates if you use IDs as unique keys.
+In **Edit**, **Add row** appends a point at the center of the preview. To move a new or existing single point, drag its marker or click the mini map. Longitude and latitude update as you drag. Elevation stays unchanged. You can also type coordinates in the table. **Import** appends features from another supported file to the draft. Pick a dataset for mixed ZIP archives. Feature IDs remain unchanged, so check for duplicates if you use IDs as unique keys.
 
 **Download** in the editor saves a GeoJSON copy of the current draft and keeps the editor open. **Apply** updates the main map. Closing the editor discards edits made since opening it. **Revert** restores the original document, including its original row count.

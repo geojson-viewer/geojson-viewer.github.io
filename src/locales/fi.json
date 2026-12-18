@@ -17,6 +17,7 @@
     "terrain": "Maasto"
   },
   "addRow": "Lisää rivi",
+  "dragPoint": "Siirrä pistettä vetämällä",
   "importFile": "Tuo",
   "overlays": "Lisätasot",
   "acceptAll": "Hyväksy kaikki",

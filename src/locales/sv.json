@@ -17,6 +17,7 @@
     "terrain": "Terräng"
   },
   "addRow": "Lägg till rad",
+  "dragPoint": "Dra i punkten för att flytta den",
   "importFile": "Importera",
   "overlays": "Extra kartlager",
   "acceptAll": "Godkänn alla",

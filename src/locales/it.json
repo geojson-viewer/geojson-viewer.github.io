@@ -17,6 +17,7 @@
     "terrain": "Rilievo"
   },
   "addRow": "Aggiungi riga",
+  "dragPoint": "Trascina il punto per spostarlo",
   "importFile": "Importa",
   "overlays": "Livelli sovrapposti",
   "acceptAll": "Accetta tutto",

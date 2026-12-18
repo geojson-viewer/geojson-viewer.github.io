@@ -17,6 +17,7 @@
     "terrain": "地形"
   },
   "addRow": "行を追加",
+  "dragPoint": "点をドラッグして移動",
   "importFile": "インポート",
   "overlays": "オーバーレイ",
   "acceptAll": "すべて許可",
