@@ -16,10 +16,23 @@ Theme and consent settings use local storage. If it is unavailable, analytics st
 
 ## Sponsors
 
-Use **Your ad here** on the site to ask about placement. The current inquiry link opens a public GitHub issue draft. Please omit private details.
+Banner placement costs **US$19 per month**. Select **Your ad here** to see the email contact and open a draft in your email app. The subject is **Advertising on GeoJSON Viewer** in every language. The viewer assembles the address from `emailParts` when the dialog opens and clears it on close. This limits simple scraping. The address is still public.
 
-To publish an approved banner, place a PNG, JPEG or WebP in `banners/` and add an entry to `banners` in [src/sponsors.js](../src/sponsors.js). Each entry has a descriptive `name`, the local image filename in `image`, and an HTTPS destination in `url`. Set the original image width and height to reserve space while it loads. Links carry the sponsored and nofollow attributes. The sidebar moves below the viewer on smaller screens.
+Configure `monthlyPriceUSD` and `banners` in [src/sponsors.js](../src/sponsors.js). Each banner needs a descriptive `name`, a local PNG, JPEG or WebP filename in `image`, and an HTTPS destination in `url`. Put the artwork in `banners/` and supply its original width and height to reserve space. Links use `sponsored` and `nofollow`. The placement inquiry card comes first, followed by active banners in configuration order. The sidebar moves below the viewer on smaller screens.
 
-The BeniTanı link uses `utm_source=geojson-viewer.github.io`, `utm_medium=banner` and `utm_campaign=right_banner` on all screen sizes. The image loads from this site. The destination receives these fixed tags when you follow the link.
+### Scheduling
 
-To enable email inquiries, configure `emailParts` in the same file. The dialog joins the parts when opened. This reduces exposure to simple address scrapers, but the address is still public.
+Set `expiresAt` on an individual banner to an ISO timestamp with a UTC offset or `Z`. For example, this entry stops appearing at midnight in Türkiye on 1 January 2027.
+
+```js
+{
+  name: 'Example',
+  image: 'example.png',
+  url: 'https://example.org/',
+  expiresAt: '2027-01-01T00:00:00+03:00',
+}
+```
+
+Omit `expiresAt`, set it to `null` or use an empty string to keep a banner active indefinitely. The viewer skips expired entries and timestamps without an explicit time zone. It checks the device clock when the page loads, when the deadline arrives and when the tab resumes. Expiry hides the placement without another deployment. The image file remains publicly accessible until removed from the site.
+
+The BeniTanı banner links to [the download page](https://benitaniapp.com/download) with `utm_source=geojson-viewer.github.io`, `utm_medium=banner` and `utm_campaign=right_banner`. It has no expiry date. The image loads locally and the destination receives these fixed tags only when a visitor follows the link.

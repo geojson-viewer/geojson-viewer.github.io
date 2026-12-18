@@ -72,6 +72,8 @@ test('sitemap and robots are readable at the exact submitted URLs', async ({ pag
 })
 
 test('desktop and phone layouts keep map controls and sponsor placement accessible', async ({ page }) => {
+  // Repeated phone/desktop resizes should not race smooth scrolling in WebKit.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const mapStyles = page.locator('link[href^="/vendor/leaflet.css?v="], link[href^="/src/map/viewer.css?v="]')
   await expect(mapStyles).toHaveCount(0)
@@ -86,6 +88,8 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
     expect(layout.x).toBe(0)
     expect(layout.width).toBe(width)
     const partner = await page.locator('.partner-card').boundingBox()
+    const placements = await page.locator('#partners').boundingBox()
+    expect(placements.y).toBeGreaterThanOrEqual(partner.y + partner.height)
     const drop = await page.locator('#drop').boundingBox()
     if (width > 920) expect(partner.x).toBeGreaterThan(drop.x + drop.width)
     else expect(partner.y).toBeGreaterThan(drop.y + drop.height)
@@ -109,26 +113,40 @@ test('desktop and phone layouts keep map controls and sponsor placement accessib
   }
 })
 
-test('theme, FAQ and sponsorship contact work without a configured address', async ({ page }) => {
+test('theme, FAQ and sponsorship email work without exposing the address before opening', async ({ page }) => {
   await page.goto('/')
   await page.locator('.theme').click()
   await page.reload()
   await expect(page.locator('.theme')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('summary').first().click()
   await expect(page.locator('details p').first()).toBeVisible()
+  const email = ['ramazan', '@', 'ramazansancar', '.', 'com', '.', 'tr'].join('')
+  const inquiry = page.locator('#inquire')
+  await expect(page.locator('.partner-card .partner-rate')).toHaveText('$19 / month')
+  await expect(page.locator('a[href*="/issues/new"], a[href^="mailto:"]')).toHaveCount(0)
+  expect(await page.content()).not.toContain(email)
+  await page.setViewportSize({ width: 320, height: 690 })
   await page.locator('.partner-card').click()
   await expect(page.locator('#sponsor')).toBeVisible()
-  await expect(page.locator('#inquire')).toHaveAttribute('href', /^https:\/\/github.com\/geojson-viewer\/geojson-viewer.github.io\/issues\/new/)
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
+  await expect(page.locator('#sponsor .partner-rate')).toHaveText('$19 / month')
+  await expect(inquiry).toHaveText(email)
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  const contact = await inquiry.boundingBox()
+  expect(contact.x + contact.width).toBeLessThanOrEqual(320)
+  expect(contact.height).toBeLessThanOrEqual(48)
+  await expect(inquiry).toHaveAttribute('href', 'mailto:' + email + '?subject=Advertising%20on%20GeoJSON%20Viewer')
   await page.keyboard.press('Escape')
   await expect(page.locator('#sponsor')).toBeHidden()
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
+  await expect(inquiry).toHaveText('')
 })
 
 test('BeniTanı uses the local artwork and the published site as its campaign source', async ({ page }) => {
   await page.goto('/tr/')
+  await expect(page.locator('.partner-card .partner-rate')).toHaveText('$19 / ay')
   const link = page.locator('#partners a[href^="https://benitaniapp.com/"]')
   await expect(link).toHaveAttribute('href',
-    'https://benitaniapp.com/?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner')
+    'https://benitaniapp.com/download?utm_source=geojson-viewer.github.io&utm_medium=banner&utm_campaign=right_banner')
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toHaveAttribute('rel', /sponsored/)
   const logo = link.locator('img')
@@ -156,7 +174,48 @@ test('configured banners use local images and the contact is assembled on demand
   await expect(page.locator('#partners img')).toHaveAttribute('src', '/banners/example.png')
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await page.locator('.partner-card').click()
-  await expect(page.locator('#inquire')).toHaveAttribute('href', 'mailto:sample@example.org?subject=Banner%20inquiry')
+  await expect(page.locator('#inquire')).toHaveAttribute('href', 'mailto:sample@example.org?subject=Advertising%20on%20GeoJSON%20Viewer')
+})
+
+test('scheduled banners expire in open and resumed tabs while ongoing placements stay visible', async ({ page }) => {
+  // These runners include Playwright releases from before page.clock.
+  await page.addInitScript(() => {
+    window.viewerTime = Date.parse('2026-12-31T21:00:00Z')
+    Date.now = () => window.viewerTime
+  })
+  const fixtures = [
+    { name: 'Ongoing' },
+    { name: 'Empty', expiresAt: '' },
+    { name: 'Unset', expiresAt: null },
+    { name: 'Past', expiresAt: '2026-12-31T20:59:59Z' },
+    { name: 'Boundary', expiresAt: '2027-01-01T00:00:00+03:00' },
+    { name: 'Soon', expiresAt: '2026-12-31T21:00:00.100Z' },
+    { name: 'Long', expiresAt: '2027-02-01T00:00+03:00' },
+    { name: 'Invalid', expiresAt: 'typo' },
+    { name: 'Local', expiresAt: '2027-02-01T00:00:00' },
+  ].map(entry => ({ ...entry, image: entry.name + '.png', url: 'https://example.org/' }))
+  await page.route('**/src/sponsors.js?v=*', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'export const emailParts = []; export const banners = ' + JSON.stringify(fixtures),
+  }))
+  const requested = []
+  await page.route('**/banners/*.png', route => {
+    requested.push(route.request().url().split('/').pop())
+    return route.fulfill({ path: 'dist/icons/icon-192.png' })
+  })
+  await page.goto('/')
+  const images = page.locator('#partners img')
+  await expect(images).toHaveCount(5)
+  expect(requested.sort()).toEqual(['Empty.png', 'Long.png', 'Ongoing.png', 'Soon.png', 'Unset.png'])
+  await page.evaluate(() => { window.viewerTime += 100 })
+  await expect(images).toHaveCount(4)
+  await expect(page.locator('#partners img[alt="Soon"]')).toHaveCount(0)
+  await page.evaluate(() => {
+    window.viewerTime = Date.parse('2027-01-31T21:00:00Z')
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(images).toHaveCount(3)
+  await expect(page.locator('#partners img[alt="Long"]')).toHaveCount(0)
 })
 
 test.describe('offline viewer', () => {

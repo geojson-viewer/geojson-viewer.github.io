@@ -3,6 +3,7 @@ import { cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/p
 import { createHash } from 'node:crypto'
 import { resolve, sep } from 'node:path'
 import { escape, json, metadata } from './seo.mjs'
+import { monthlyPriceUSD } from '../src/sponsors.js'
 import { layers, layerPreview } from '../src/map/layers.js'
 
 const origin = 'https://geojson-viewer.github.io/'
@@ -92,7 +93,10 @@ for (const { data, canonical, path, dir, og } of locales) {
   for (const { country } of Object.values(layers)) {
     if (country) regions[country] = country === 'TR' && data.lang === 'tr' ? 'Türkiye' : names.of(country)
   }
-  const page = { ...fields, dir, origin, path, canonical, tileHosts, options, ogLocales, assetQuery,
+  const price = new Intl.NumberFormat(data.lang, {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+  }).format(monthlyPriceUSD)
+  const page = { ...fields, price, dir, origin, path, canonical, tileHosts, options, ogLocales, assetQuery,
     ...metadata(data, canonical, origin),
     alternates, ampAlternates, messages: json({ ...data, regions }) }
   const prefix = path.slice(1)

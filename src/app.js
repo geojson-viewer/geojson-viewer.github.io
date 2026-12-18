@@ -1,5 +1,5 @@
 import { readFile } from './lib/geojson.js'
-import { banners, emailParts } from './sponsors.js'
+import { setupSponsors } from './lib/sponsorship.js'
 import { editFeature } from './editor/feature.js'
 import { setupConsent } from './lib/consent.js'
 import { t } from './lib/i18n.js'
@@ -274,28 +274,8 @@ const resetSearch = setupSearch(place => viewer.locate(place), () => {
 
 setupConsent(gallery, canReplace, () => setDirty(false))
 
-for (const { image, url, name, width, height } of banners) {
-  if (!/^https:\/\//i.test(url) || !/^[\w.-]+\.(png|jpe?g|webp)$/i.test(image)) continue
-  const link = document.createElement('a')
-  link.href = url
-  link.rel = 'sponsored nofollow noopener noreferrer'
-  link.target = '_blank'
-  const logo = width && height ? new Image(width, height) : new Image()
-  logo.onerror = () => link.remove()
-  logo.alt = name
-  logo.src = '/banners/' + image
-  link.append(logo)
-  $('#partners').append(link)
-}
-$('.partner-card').onclick = () => {
-  if (emailParts.length) {
-    const email = emailParts.join('')
-    $('#inquire').textContent = email
-    $('#inquire').href = 'mailto:' + email + '?subject=Banner%20inquiry'
-    $('#public').hidden = true
-  }
-  $('#sponsor').showModal()
-}
+setupSponsors()
+
 for (const button of document.querySelectorAll('.dismiss')) {
   button.onclick = () => button.closest('dialog').close()
 }

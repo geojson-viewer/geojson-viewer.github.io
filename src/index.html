@@ -163,12 +163,13 @@
 
     <aside aria-label="{{sponsors}}">
       <h2>{{sponsors}}</h2>
-      <div id="partners"></div>
       <button class="partner-card" aria-haspopup="dialog">
         <svg class="megaphone"><use href="#megaphone"/></svg>
         <strong>{{ad}}</strong>
+        <span class="partner-rate"><bdi>{{price}}</bdi> / {{month}}</span>
         <span class="partner-action">{{advertise}} <svg class="small"><use href="#arrow"/></svg></span>
       </button>
+      <div id="partners"></div>
     </aside>
   </div>
   <footer class="wrap">
@@ -181,8 +182,8 @@
     <button class="icon dismiss" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
     <h2 id="sponsor-title">{{ad}}</h2>
     <p>{{sponsors}} · GeoJSON Viewer</p>
-    <a id="inquire" class="btn primary" href="https://github.com/geojson-viewer/geojson-viewer.github.io/issues/new?title=Banner%20inquiry" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a>
-    <small id="public">{{public}}</small>
+    <span class="partner-rate"><bdi>{{price}}</bdi> / {{month}}</span>
+    <a id="inquire" class="btn primary" dir="ltr"></a>
   </dialog>
   <section id="consent-banner" class="rr-block" aria-labelledby="consent-title" hidden>
     <button class="icon" id="consent-close" aria-label="{{close}}"><svg><use href="#x"/></svg></button>
